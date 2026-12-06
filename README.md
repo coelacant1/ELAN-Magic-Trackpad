@@ -33,3 +33,4 @@ cargo test
 | Path | Contents |
 |---|---|
 | `crates/hid-descriptor` | HID report descriptor parser, Precision Touchpad layout |
+| `crates/i2c-hid` | HID over I2C host driver (`embedded-hal-async`) |
