@@ -19,3 +19,17 @@ SDA and SCL each need a pull-up resistor to 3V3 (2.2 kohm to 4.7 kohm).
 | INT (active low) | GP2 |
 | 3V3 | 3V3 |
 | GND | GND |
+
+## Build
+
+Install [rustup](https://rustup.rs). It reads the pinned toolchain from `rust-toolchain.toml`.
+
+```
+cargo test
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `crates/hid-descriptor` | HID report descriptor parser, Precision Touchpad layout |

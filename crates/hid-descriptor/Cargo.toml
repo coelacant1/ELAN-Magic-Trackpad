@@ -1,0 +1,9 @@
+[package]
+name = "hid-descriptor"
+description = "no_std HID report descriptor parser that extracts the Precision Touchpad layout"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+heapless.workspace = true
