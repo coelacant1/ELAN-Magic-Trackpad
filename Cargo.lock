@@ -90,3 +90,7 @@ dependencies = [
  "heapless",
  "hid-descriptor",
 ]
+
+[[package]]
+name = "uf2"
+version = "0.0.0"

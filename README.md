@@ -36,3 +36,4 @@ cargo test
 | `crates/i2c-hid` | HID over I2C host driver (`embedded-hal-async`) |
 | `crates/touch` | Touch frames in mm, hybrid report assembly, ELAN pressure and size, palm guard |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
+| `tools/uf2` | ELF to UF2 converter and flasher for the XIAO nRF52840's bootloader |
