@@ -1,15 +1,9 @@
+use fixtures::elan_report_descriptor;
 use hid_descriptor::{Error, Field, ReportKind, parse};
-
-fn elan() -> Vec<u8> {
-    let hex = include_str!("fixtures/elan_report_descriptor.hex");
-    let digits: Vec<u8> = hex.bytes().filter(u8::is_ascii_hexdigit).collect();
-    let byte = |pair: &[u8]| u8::from_str_radix(str::from_utf8(pair).unwrap(), 16).unwrap();
-    digits.chunks(2).map(byte).collect()
-}
 
 #[test]
 fn elan_layout() {
-    let layout = parse(&elan()).unwrap();
+    let layout = parse(&elan_report_descriptor()).unwrap();
     assert!(layout.is_touchpad());
     assert!(layout.uses_report_ids);
     assert_eq!(layout.touch_report_id, Some(4));
@@ -38,7 +32,9 @@ fn elan_layout() {
 
 #[test]
 fn field_roundtrip() {
-    let x = parse(&elan()).unwrap().fingers[0].x.unwrap();
+    let x = parse(&elan_report_descriptor()).unwrap().fingers[0]
+        .x
+        .unwrap();
     let mut report = [0u8; 16];
     x.set(&mut report, 1234);
     assert_eq!(x.get(&report), 1234);
