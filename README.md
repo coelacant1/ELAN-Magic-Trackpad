@@ -1,2 +1,21 @@
 # ELAN-KTH3764AWS-Magic-Trackpad
-Converts the touchpad from a Dell XPS 9520/9530 into an emulated Apple Magic Trackpad on MacOS and Precision Touchpad on Windows/Linux
+
+Firmware that makes the ELAN touchpad of a Dell XPS 15 9520/9530 a standalone USB touchpad.
+A Raspberry Pi Pico (RP2040) reads the touchpad over I2C and presents it as a USB HID device.
+The device reports as an Apple Magic Trackpad 2 on macOS and as a Precision Touchpad on Windows
+and Linux.
+
+## Wiring
+
+![Touchpad test pads: INT, SDA, SCL, 3V3, GND](docs/images/hardware.jpg)
+
+Solder to the test pads on the back of the touchpad.
+SDA and SCL each need a pull-up resistor to 3V3 (2.2 kohm to 4.7 kohm).
+
+| Touchpad pad | Pico pin |
+|---|---|
+| SDA | GP0 |
+| SCL | GP1 |
+| INT (active low) | GP2 |
+| 3V3 | 3V3 |
+| GND | GND |
