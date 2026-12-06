@@ -1,0 +1,13 @@
+[package]
+name = "touch"
+description = "Multi-touch frame model and Precision Touchpad report decoding"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+heapless.workspace = true
+hid-descriptor.workspace = true
+
+[dev-dependencies]
+fixtures.workspace = true
