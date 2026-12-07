@@ -1,15 +1,13 @@
-mod mock;
-
 use embassy_futures::block_on;
 use i2c_hid::{Error, I2cHid, Input, ReportType};
-use mock::{ADDRESS, Bus, DESCRIPTOR_REGISTER, Delay, Event, Interrupt, Shared, input};
+use i2c_mock::{ADDRESS, Bus, DESCRIPTOR_REGISTER, Delay, Event, Interrupt, Shared, input};
 
 type Device = I2cHid<Bus, Interrupt, Delay>;
 
 const MAX_INPUT_LEN: u16 = 16;
 
 fn setup() -> (Shared, Device) {
-    let state = mock::state(MAX_INPUT_LEN);
+    let state = i2c_mock::state(MAX_INPUT_LEN);
     let (bus, interrupt, delay) = (
         Bus(state.clone()),
         Interrupt(state.clone()),

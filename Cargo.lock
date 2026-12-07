@@ -83,9 +83,17 @@ name = "i2c-hid"
 version = "0.0.0"
 dependencies = [
  "embassy-futures",
+ "embedded-hal-async",
+ "i2c-mock",
+ "log",
+]
+
+[[package]]
+name = "i2c-mock"
+version = "0.0.0"
+dependencies = [
  "embedded-hal",
  "embedded-hal-async",
- "log",
 ]
 
 [[package]]

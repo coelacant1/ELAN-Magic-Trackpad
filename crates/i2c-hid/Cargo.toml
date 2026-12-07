@@ -11,4 +11,4 @@ embedded-hal-async.workspace = true
 log.workspace = true
 
 [dev-dependencies]
-embedded-hal.workspace = true
+i2c-mock.workspace = true

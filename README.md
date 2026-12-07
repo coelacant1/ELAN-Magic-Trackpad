@@ -38,4 +38,5 @@ cargo test
 | `crates/gestures` | Gesture engine: touch frames to mouse reports and shortcuts |
 | `crates/bridge-core` | Variants, host types, boot planning, key mapping |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
+| `crates/i2c-mock` | Scripted HID over I2C device with a virtual clock, for the tests |
 | `tools/uf2` | ELF to UF2 converter and flasher for the XIAO nRF52840's bootloader |
