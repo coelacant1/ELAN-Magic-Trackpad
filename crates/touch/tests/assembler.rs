@@ -1,6 +1,6 @@
-use fixtures::{ELAN_VENDOR_ID, elan_report_descriptor};
+use fixtures::elan_report_descriptor;
 use hid_descriptor::{PtpLayout, ReportKind};
-use touch::{Contact, Extras, Frame, FrameAssembler, PalmGuard};
+use touch::{Contact, ELAN_VENDOR_ID, Extras, Frame, FrameAssembler, PalmGuard};
 
 const TOUCH_REPORT_ID: u8 = 4;
 

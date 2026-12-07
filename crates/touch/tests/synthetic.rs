@@ -1,6 +1,6 @@
-use fixtures::{ELAN_VENDOR_ID, elan_report_descriptor};
+use fixtures::elan_report_descriptor;
 use touch::synthetic::Gesture;
-use touch::{Extras, Frame, FrameAssembler, MAX_FINGERS};
+use touch::{ELAN_VENDOR_ID, Extras, Frame, FrameAssembler, MAX_FINGERS};
 
 const ELAN_FINGERS: usize = 5;
 
