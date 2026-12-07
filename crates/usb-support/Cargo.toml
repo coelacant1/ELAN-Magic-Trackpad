@@ -1,0 +1,22 @@
+[package]
+name = "usb-support"
+description = "embassy-usb helpers for the personalities: device state, mouse and keyboard, log"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bridge-core.workspace = true
+embassy-futures.workspace = true
+embassy-sync.workspace = true
+embassy-time.workspace = true
+embassy-usb.workspace = true
+gestures.workspace = true
+heapless.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+# implement the critical section that the mock time driver needs
+critical-section = { workspace = true, features = ["std"] }
+# supply the time driver that the device state reads
+embassy-time = { workspace = true, features = ["mock-driver"] }
