@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "bridge-core"
+version = "0.0.0"
+dependencies = [
+ "gestures",
+ "heapless",
+]
+
+[[package]]
 name = "byteorder"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

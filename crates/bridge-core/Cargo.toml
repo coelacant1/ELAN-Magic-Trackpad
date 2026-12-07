@@ -1,0 +1,10 @@
+[package]
+name = "bridge-core"
+description = "Platform-independent parts: variants, host types, boot planning, key mapping"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gestures.workspace = true
+heapless.workspace = true

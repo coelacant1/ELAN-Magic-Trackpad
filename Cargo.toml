@@ -12,6 +12,7 @@ embassy-futures = "0.1"
 embedded-hal = "1.0"
 embedded-hal-async = "1.0"
 fixtures = { path = "crates/fixtures" }
+gestures = { path = "crates/gestures" }
 heapless = "0.9"
 hid-descriptor = { path = "crates/hid-descriptor" }
 libm = "0.2"
