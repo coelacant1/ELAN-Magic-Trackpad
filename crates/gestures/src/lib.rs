@@ -7,8 +7,10 @@
 #![no_std]
 
 mod engine;
+mod holds;
 
 pub use engine::Engine;
+pub use holds::{CornerHold, EscapeHatch};
 
 /// Bits of [`MouseReport::buttons`].
 pub mod buttons {
