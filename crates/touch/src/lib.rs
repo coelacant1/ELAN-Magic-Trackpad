@@ -20,6 +20,7 @@
 #![no_std]
 
 mod assembler;
+pub mod synthetic;
 
 pub use assembler::FrameAssembler;
 pub use hid_descriptor::MAX_FINGERS;

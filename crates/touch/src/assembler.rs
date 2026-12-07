@@ -3,7 +3,7 @@ use hid_descriptor::{Field, FingerFields, PtpLayout};
 use crate::{Contact, Extras, Frame, Geometry};
 
 /// Marks a hybrid continuation report, whose pressure byte is meaningless too.
-const SIZE_NOT_MEASURED: u8 = 0xFF;
+pub(crate) const SIZE_NOT_MEASURED: u8 = 0xFF;
 
 struct ContactReader {
     geometry: Geometry,
