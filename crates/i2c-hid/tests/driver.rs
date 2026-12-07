@@ -127,10 +127,8 @@ fn get_report_validates() {
     assert_eq!(get(), Ok(vec![5]));
 
     let (empty, wrong_id, no_data) = (vec![2, 0, 9, 9], vec![4, 0, 3, 1], vec![0xFF, 0xFF, 0]);
-    state
-        .borrow_mut()
-        .raw_replies
-        .extend([empty, wrong_id, no_data]);
+    let replies = [empty, wrong_id, no_data].into();
+    state.borrow_mut().raw_replies.insert(2, replies);
     assert_eq!(get(), Ok(vec![]));
     assert_eq!(get(), Err(Error::WrongReportId(3)));
     assert_eq!(get(), Ok(vec![]));

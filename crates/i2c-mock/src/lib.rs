@@ -14,6 +14,7 @@ use embedded_hal_async::i2c::{ErrorKind, ErrorType, I2c, Operation};
 
 pub const ADDRESS: u8 = 0x15;
 pub const DESCRIPTOR_REGISTER: u16 = 0x0001;
+const REPORT_DESCRIPTOR_REGISTER: u16 = 0x0002;
 const COMMAND_REGISTER: u16 = 0x0005;
 const DATA_REGISTER: u16 = 0x0006;
 
@@ -26,6 +27,7 @@ const NO_DATA: [u8; 2] = [0xFF, 0xFF];
 const RESET_ACK: [u8; 2] = [0, 0];
 const NS_PER_MS: u32 = 1_000_000;
 const NS_PER_US: u32 = 1000;
+const MAX_UNTIL_POLLS: u32 = 5_000_000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
@@ -39,11 +41,16 @@ pub enum Event {
 #[derive(Default)]
 pub struct State {
     pub max_input: u16,
+    /// Starts as two zero bytes (the probe rejects an empty one).
+    pub report_descriptor: Vec<u8>,
     /// Length prefix included. The interrupt is low while non-empty.
     pub inputs: VecDeque<Vec<u8>>,
+    /// Holds the interrupt low with no input queued.
+    pub interrupt_stuck: bool,
     pub features: HashMap<u8, Vec<u8>>,
-    /// Length prefix included, consumed one per GET_REPORT ahead of `features`.
-    pub raw_replies: VecDeque<Vec<u8>>,
+    /// Maps a report ID to raw replies, length prefix included.
+    /// Each GET_REPORT of that ID consumes one ahead of `features`.
+    pub raw_replies: HashMap<u8, VecDeque<Vec<u8>>>,
     /// Counts the upcoming bus operations that fail.
     pub fail_next: u32,
     pub ack_reset: bool,
@@ -58,6 +65,7 @@ pub type Shared = Rc<RefCell<State>>;
 pub fn state(max_input: u16) -> Shared {
     Rc::new(RefCell::new(State {
         max_input,
+        report_descriptor: vec![0; 2],
         ack_reset: true,
         ..Default::default()
     }))
@@ -104,14 +112,15 @@ impl Command<'_> {
 
 impl State {
     fn descriptor(&self) -> Vec<u8> {
-        let (length, version, report_desc_length) = (30, 0x0100, 2);
-        let (report_desc_register, input_register, output_register) = (0x0002, 0x0003, 0x0004);
+        let (length, version) = (30, 0x0100);
+        let report_desc_length = self.report_descriptor.len() as u16;
+        let (input_register, output_register) = (0x0003, 0x0004);
         let (vendor_id, product_id, version_id) = (0x04F3, 0x3147, 0x0001);
         let words: [u16; 15] = [
             length,
             version,
             report_desc_length,
-            report_desc_register,
+            REPORT_DESCRIPTOR_REGISTER,
             input_register,
             self.max_input,
             output_register,
@@ -169,6 +178,7 @@ impl State {
         let register = u16::from_le_bytes([written[0], written[1]]);
         let reply = match register {
             DESCRIPTOR_REGISTER if written.len() == 2 => self.descriptor(),
+            REPORT_DESCRIPTOR_REGISTER if written.len() == 2 => self.report_descriptor.clone(),
             COMMAND_REGISTER => self.get_report(&Command::parse(written)),
             _ => return Err(ErrorKind::Other),
         };
@@ -183,10 +193,15 @@ impl State {
         );
         let id = command.report_id;
         self.events.push(Event::GetReport(id));
-        self.raw_replies.pop_front().unwrap_or_else(|| {
+        let raw_replies = self.raw_replies.entry(id).or_default();
+        raw_replies.pop_front().unwrap_or_else(|| {
             let data = self.features.get(&id).cloned().unwrap_or_default();
             with_length([vec![id], data].concat())
         })
+    }
+
+    fn is_interrupt_low(&self) -> bool {
+        self.interrupt_stuck || !self.inputs.is_empty()
     }
 }
 
@@ -249,7 +264,7 @@ impl Interrupt {
     /// Yields once first, so a select always polls its other side.
     async fn wait_for(&mut self, low: bool) -> Result<(), core::convert::Infallible> {
         let state = self.0.clone();
-        let ready = move || (state.borrow().inputs.is_empty() != low).then_some(());
+        let ready = move || (state.borrow().is_interrupt_low() == low).then_some(());
         Yield {
             pending_polls: 1,
             ready,
@@ -298,4 +313,19 @@ impl DelayNs for Delay {
         .await;
         self.0.borrow_mut().now_us += u64::from(ns / NS_PER_US);
     }
+}
+
+/// Polls `condition` until it holds; panics if it never does.
+pub async fn until(mut condition: impl FnMut() -> bool + Unpin) {
+    let mut polls = 0;
+    let ready = move || {
+        polls += 1;
+        assert!(polls < MAX_UNTIL_POLLS, "condition never became true");
+        condition().then_some(())
+    };
+    Yield {
+        pending_polls: 0,
+        ready,
+    }
+    .await
 }

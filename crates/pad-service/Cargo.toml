@@ -1,0 +1,22 @@
+[package]
+name = "pad-service"
+description = "Runs an I2C HID touchpad: setup, feature report cache, report pump"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+embassy-futures.workspace = true
+embassy-sync.workspace = true
+embedded-hal-async.workspace = true
+heapless.workspace = true
+hid-descriptor.workspace = true
+i2c-hid.workspace = true
+log.workspace = true
+touch.workspace = true
+
+[dev-dependencies]
+# implement the critical section that the link's mutex needs on the host
+critical-section = { workspace = true, features = ["std"] }
+fixtures.workspace = true
+i2c-mock.workspace = true

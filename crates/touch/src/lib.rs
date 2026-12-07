@@ -26,7 +26,7 @@ pub use assembler::FrameAssembler;
 pub use hid_descriptor::MAX_FINGERS;
 use hid_descriptor::{Field, FingerFields, PtpLayout, ReportKind};
 
-const ELAN_VENDOR_ID: u16 = 0x04F3;
+pub const ELAN_VENDOR_ID: u16 = 0x04F3;
 const BYTE_BITS: u16 = 8;
 /// Holds the pressure byte, then the size byte.
 const ELAN_TRAILER_BITS: u16 = 2 * BYTE_BITS;
