@@ -11,10 +11,12 @@ use embassy_usb::driver::Driver;
 use gestures::{CornerHold, Engine, EscapeHatch};
 use pad_service::RawReport;
 use touch::{FrameAssembler, PalmGuard};
-use usb_support::{MouseKeyboard, MouseKeyboardSink, UsbSink, hid_config, mouse_keyboard_sink};
+use usb_support::{
+    Bridge, MouseKeyboard, MouseKeyboardSink, UsbSink, hid_config, mouse_keyboard_sink,
+};
 
 use crate::lifts::ContactTracker;
-use crate::{Bridge, Observations, Options, Requests};
+use crate::{Observations, Options, Requests};
 
 const TICK_MS: u64 = 4;
 /// Gives up on a host that polls the touchpad interface no more.

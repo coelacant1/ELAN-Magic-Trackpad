@@ -23,8 +23,8 @@ use hid_descriptor::ReportKind;
 use i2c_mock::{ADDRESS, Bus, DESCRIPTOR_REGISTER, Delay, Interrupt};
 use pad_service::i2c_hid::I2cHid;
 use pad_service::{Link, PadCommand, PadInfo, RawReport, init};
-use personality_ptp::{Bridge, Observations, Options, PtpPersonality, Requests};
-use usb_support::{DeviceState, DeviceStateHandler};
+use personality_ptp::{Observations, Options, PtpPersonality, Requests};
+use usb_support::{Bridge, DeviceState, DeviceStateHandler};
 
 const MAX_INPUT_LEN: u16 = 32;
 const INPUT_MODE: u8 = 3;

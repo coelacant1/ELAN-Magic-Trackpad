@@ -494,6 +494,7 @@ dependencies = [
  "gestures",
  "heapless",
  "log",
+ "pad-service",
 ]
 
 [[package]]

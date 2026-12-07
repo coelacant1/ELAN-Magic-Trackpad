@@ -18,8 +18,7 @@ mod personality;
 mod requests;
 
 use bridge_core::HostOs;
-use pad_service::{Link, PadInfo};
-use usb_support::{DeviceState, MANUFACTURER, PID_CODES_VENDOR_ID};
+use usb_support::{MANUFACTURER, PID_CODES_VENDOR_ID};
 
 pub use personality::{PtpPersonality, Resources};
 pub use requests::{Observations, Requests};
@@ -35,14 +34,6 @@ pub struct Options {
     pub detect_mac_after_ms: Option<u32>,
     /// Ends the personality with `Outcome::Pair` for a finger held in each corner.
     pub pairing_gesture: bool,
-}
-
-/// Borrows what the personality shares with the pad and USB tasks.
-#[derive(Clone, Copy)]
-pub struct Bridge<'d> {
-    pub link: &'d Link,
-    pub pad: &'d PadInfo,
-    pub device: &'d DeviceState,
 }
 
 pub fn usb_config(serial: &'static str) -> embassy_usb::Config<'static> {

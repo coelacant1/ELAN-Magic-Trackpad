@@ -7,6 +7,7 @@ mod mouse_keyboard;
 pub mod usb_log;
 
 use embassy_usb::class::hid::{self, RequestHandler};
+use pad_service::{Link, PadInfo};
 
 pub use device_state::{DeviceState, DeviceStateHandler};
 pub use mouse_keyboard::{MouseKeyboard, MouseKeyboardSink, UsbSink, mouse_keyboard_sink};
@@ -20,6 +21,14 @@ const NO_PAD_PRODUCT: &str = "DellTrackpad (no touchpad)";
 const MAX_POWER_MA: u16 = 100;
 const CONTROL_PACKET_LEN: u8 = 64;
 const HID_POLL_MS: u8 = 1;
+
+/// Borrows what a personality shares with the pad and USB tasks.
+#[derive(Clone, Copy)]
+pub struct Bridge<'d> {
+    pub link: &'d Link,
+    pub pad: &'d PadInfo,
+    pub device: &'d DeviceState,
+}
 
 /// Starts a configuration with the power and packet size every variant uses.
 pub fn usb_config(

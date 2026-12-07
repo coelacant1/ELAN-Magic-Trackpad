@@ -14,6 +14,7 @@ embassy-usb.workspace = true
 gestures.workspace = true
 heapless.workspace = true
 log.workspace = true
+pad-service.workspace = true
 
 [dev-dependencies]
 # implement the critical section that the mock time driver needs
