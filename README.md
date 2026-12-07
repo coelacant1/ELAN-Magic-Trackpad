@@ -39,6 +39,7 @@ cargo test
 | `crates/bridge-core` | Variants, host types, boot planning, key mapping |
 | `crates/pad-service` | Pad setup, feature report cache, input report pump, diagnostic console |
 | `crates/usb-support` | USB device state, mouse and keyboard reports, serial log and console |
+| `crates/personality-ptp` | Precision Touchpad personality: report passthrough, gesture mouse |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
 | `crates/i2c-mock` | Scripted HID over I2C device with a virtual clock, for the tests |
 | `tools/uf2` | ELF to UF2 converter and flasher for the XIAO nRF52840's bootloader |

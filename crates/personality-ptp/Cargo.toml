@@ -1,0 +1,27 @@
+[package]
+name = "personality-ptp"
+description = "USB personality: Precision Touchpad passthrough with a gesture mouse fallback"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bridge-core.workspace = true
+embassy-futures.workspace = true
+embassy-time.workspace = true
+embassy-usb.workspace = true
+gestures.workspace = true
+heapless.workspace = true
+hid-descriptor.workspace = true
+log.workspace = true
+pad-service.workspace = true
+touch.workspace = true
+usb-support.workspace = true
+
+[dev-dependencies]
+# implement the critical section that the link's mutex needs
+critical-section = { workspace = true, features = ["std"] }
+# advance the clock by hand; queue timers without the embassy executor
+embassy-time = { workspace = true, features = ["generic-queue-8", "mock-driver"] }
+fixtures.workspace = true
+i2c-mock.workspace = true

@@ -24,4 +24,6 @@ i2c-hid = { path = "crates/i2c-hid" }
 i2c-mock = { path = "crates/i2c-mock" }
 libm = "0.2"
 log = "0.4"
+pad-service = { path = "crates/pad-service" }
 touch = { path = "crates/touch" }
+usb-support = { path = "crates/usb-support" }

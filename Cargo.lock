@@ -353,6 +353,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "personality-ptp"
+version = "0.0.0"
+dependencies = [
+ "bridge-core",
+ "critical-section",
+ "embassy-futures",
+ "embassy-time",
+ "embassy-usb",
+ "fixtures",
+ "gestures",
+ "heapless",
+ "hid-descriptor",
+ "i2c-mock",
+ "log",
+ "pad-service",
+ "touch",
+ "usb-support",
+]
+
+[[package]]
 name = "portable-atomic"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
