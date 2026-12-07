@@ -1,5 +1,6 @@
 mod pointer;
 mod scroll;
+mod swipe;
 mod tap;
 
 use gestures::{Config, Engine, MouseReport, Output, Shortcut};

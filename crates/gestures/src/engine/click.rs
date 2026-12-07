@@ -23,6 +23,7 @@ impl Engine {
         if pressed {
             self.clicked_button = self.click_button(active, now_us);
             self.tap.spoil();
+            self.swipe.desktop_shown = false;
         }
         self.emit_base_buttons();
         // hold the pointer still (pressing the pad shifts the finger)

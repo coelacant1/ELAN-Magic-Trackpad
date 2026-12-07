@@ -1,13 +1,14 @@
 //! Gesture recognition, one touch frame at a time.
 //!
-//! One finger points. Two scroll, pinch, or point past a resting finger. Taps, clicks and
-//! scroll momentum run beside them. Times are microseconds on the caller's clock, distances
-//! are millimeters.
+//! One finger points. Two scroll, pinch, or point past a resting finger. Three and four
+//! swipe. Taps, clicks and scroll momentum run beside them. Times are microseconds on the
+//! caller's clock, distances are millimeters.
 
 mod click;
 mod outbox;
 mod pointer;
 mod scroll;
+mod swipe;
 mod tap;
 mod track;
 mod two_finger;
@@ -18,6 +19,7 @@ use touch::{Frame, MAX_FINGERS};
 
 use self::outbox::Outbox;
 use self::scroll::Momentum;
+use self::swipe::Swipe;
 use self::tap::Tap;
 use self::track::Track;
 use self::two_finger::{Mode, TwoFinger};
@@ -52,6 +54,7 @@ pub struct Engine {
     pointer_speed_mm_per_s: f32,
     tap: Tap,
     two_finger: TwoFinger,
+    swipe: Swipe,
     momentum: Momentum,
     out: Outbox,
 }
@@ -77,6 +80,7 @@ impl Engine {
             pointer_speed_mm_per_s: 0.0,
             tap: Tap::default(),
             two_finger: TwoFinger::default(),
+            swipe: Swipe::default(),
             momentum: Momentum::default(),
             out: Outbox::default(),
         }
@@ -90,8 +94,9 @@ impl Engine {
         self.config = config;
     }
 
-    /// Forgets every contact and releases the buttons.
+    /// Forgets every contact, releasing the buttons and the app switcher.
     pub fn reset(&mut self) {
+        self.commit_switcher();
         let out = core::mem::take(&mut self.out);
         *self = Self::new(self.config, self.pad_mm.x, self.pad_mm.y);
         self.out = out;
@@ -132,6 +137,7 @@ impl Engine {
         if !hand_present && self.hand_down {
             self.hand_down = false;
             self.gesture_fired = false;
+            self.commit_switcher();
         }
     }
 
@@ -172,6 +178,7 @@ impl Engine {
         if let [a, b] = *active {
             self.two_finger.start(a, b);
         }
+        self.swipe.restart();
         self.two_finger.scroll_velocity_mm_per_s = Xy::default();
         self.pointer_speed_mm_per_s = 0.0;
     }
@@ -187,6 +194,7 @@ impl Engine {
             [a, b] if !self.gesture_fired || pair_mode == Some(Mode::Pinch) => {
                 self.move_pair(a, b, dt_s);
             }
+            [_, _, _] | [_, _, _, _] => self.swipe(active),
             _ => {}
         }
     }
@@ -201,6 +209,7 @@ impl Engine {
     }
 
     fn click(&mut self, button: u8) {
+        self.swipe.desktop_shown = false;
         let held = self.base_buttons();
         self.out.set_buttons(held | button);
         self.out.set_buttons(held);
@@ -208,6 +217,9 @@ impl Engine {
 
     fn shortcut(&mut self, shortcut: Shortcut) {
         log::debug!("gesture: {shortcut:?}");
+        if shortcut != Shortcut::ShowDesktop {
+            self.swipe.desktop_shown = false;
+        }
         self.out.shortcut(shortcut);
     }
 }

@@ -178,6 +178,7 @@ impl Engine {
         match fingers {
             1 if dragging => self.click(LEFT),
             1 => {
+                self.swipe.desktop_shown = false;
                 let until_us = now_us.saturating_add(TAP_DRAG_US);
                 self.tap.hold = Hold::WaitingForDrag { until_us };
                 self.emit_base_buttons();
