@@ -1,0 +1,12 @@
+[package]
+name = "gestures"
+description = "Touchpad gesture engine emitting mouse reports and shortcuts"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+heapless.workspace = true
+libm.workspace = true
+log.workspace = true
+touch.workspace = true

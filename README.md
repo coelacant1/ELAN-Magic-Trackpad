@@ -35,5 +35,6 @@ cargo test
 | `crates/hid-descriptor` | HID report descriptor parser, Precision Touchpad layout |
 | `crates/i2c-hid` | HID over I2C host driver (`embedded-hal-async`) |
 | `crates/touch` | Touch frames in mm, hybrid report assembly, ELAN pressure and size, palm guard |
+| `crates/gestures` | Gesture engine: touch frames to mouse reports and shortcuts |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
 | `tools/uf2` | ELF to UF2 converter and flasher for the XIAO nRF52840's bootloader |
