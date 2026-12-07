@@ -11,7 +11,7 @@ use hid_descriptor::PtpLayout;
 use touch::synthetic::{FRAME_INTERVAL_MS, Gesture};
 
 use crate::config::{ConfigReport, ConfigWrites, Features};
-use crate::{PadCommand, PadInfo, RawReport};
+use crate::{PadCommand, PadInfo, RawReport, log_hex};
 
 const REPORT_QUEUE_LEN: usize = 16;
 const COMMAND_QUEUE_LEN: usize = 8;
@@ -21,6 +21,7 @@ pub struct Link {
     pub commands: Channel<CriticalSectionRawMutex, PadCommand, COMMAND_QUEUE_LEN>,
     features: Mutex<CriticalSectionRawMutex, RefCell<Features>>,
     dropped: AtomicBool,
+    raw_dump: AtomicBool,
     palm: AtomicBool,
 }
 
@@ -31,6 +32,7 @@ impl Link {
             commands: Channel::new(),
             features: Mutex::new(RefCell::new(Features::new())),
             dropped: AtomicBool::new(false),
+            raw_dump: AtomicBool::new(false),
             palm: AtomicBool::new(false),
         }
     }
@@ -79,6 +81,14 @@ impl Link {
         self.palm.store(detected, Ordering::Relaxed);
     }
 
+    /// Returns false if the pad has no latency mode.
+    ///
+    /// In high latency the pad scans less often and still wakes on touch.
+    pub(crate) fn set_latency_mode(&self, high: bool) -> bool {
+        let write = self.with_features(|features| features.latency_write(high));
+        write.map(|(id, payload)| self.queue(id, payload)).is_some()
+    }
+
     /// Restores what a new host expects; call on USB reset or deconfiguration.
     pub fn reset_host_state(&self) {
         let writes = self.with_features(Features::host_reset_writes);
@@ -99,6 +109,10 @@ impl Link {
             self.dropped.store(false, Ordering::Release);
         }
         dropped
+    }
+
+    pub(crate) fn set_raw_dump(&self, on: bool) {
+        self.raw_dump.store(on, Ordering::Relaxed);
     }
 
     fn queue(&self, id: u8, payload: ConfigReport) {
@@ -123,10 +137,18 @@ impl Link {
         log::info!("inject: done");
     }
 
-    /// Queues an input report; returns false for one too long to queue.
+    /// Queues one of the pad's input reports, after logging it if the raw dump is on.
     ///
+    /// Returns false for a report too long to queue.
+    pub(crate) fn forward(&self, report: &[u8]) -> bool {
+        if self.raw_dump.load(Ordering::Relaxed) {
+            log_hex("raw", report);
+        }
+        self.push_report(report)
+    }
+
     /// Drops the oldest report, and flags it, when the consumer is behind.
-    pub(crate) fn push_report(&self, report: &[u8]) -> bool {
+    fn push_report(&self, report: &[u8]) -> bool {
         let Ok(report) = RawReport::from_slice(report) else {
             return false;
         };

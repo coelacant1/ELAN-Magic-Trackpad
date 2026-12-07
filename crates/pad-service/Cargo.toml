@@ -1,6 +1,6 @@
 [package]
 name = "pad-service"
-description = "Runs an I2C HID touchpad: setup, feature report cache, report pump"
+description = "Runs an I2C HID touchpad: setup, feature report cache, report pump, diagnostics"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true

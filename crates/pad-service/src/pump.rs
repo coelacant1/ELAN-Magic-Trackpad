@@ -6,6 +6,7 @@ use embedded_hal_async::digital::Wait;
 use embedded_hal_async::i2c::I2c;
 use i2c_hid::{I2cHid, Input, ReportType};
 
+use crate::diag::{Console, SCRATCH_LEN};
 use crate::palm::{IDLE_POLL_MS, PalmMonitor};
 use crate::{Link, MAX_REPORT, PadCommand};
 
@@ -84,7 +85,10 @@ enum Wake {
 }
 
 /// Writes the host's configuration back to a pad that has reset.
-async fn restore_config<I: I2c, P: Wait, D: DelayNs>(pad: &mut I2cHid<I, P, D>, link: &Link) {
+pub(crate) async fn restore_config<I: I2c, P: Wait, D: DelayNs>(
+    pad: &mut I2cHid<I, P, D>,
+    link: &Link,
+) {
     for (id, payload) in link.restore_writes() {
         let written = pad.set_report(ReportType::Feature, id, &payload).await;
         if written.is_err() {
@@ -99,7 +103,8 @@ struct Pump<'a, I, P, D> {
     health: ReadHealth,
     input_log: InputLog,
     palm: PalmMonitor,
-    input: [u8; INPUT_READ_LEN],
+    /// Holds an input report or a diagnostic read.
+    scratch: [u8; SCRATCH_LEN],
 }
 
 /// Forwards input reports to the link and applies its queued commands.
@@ -111,7 +116,7 @@ pub async fn run<I: I2c, P: Wait, D: DelayNs>(pad: I2cHid<I, P, D>, link: &Link)
         health: ReadHealth::default(),
         input_log: InputLog::default(),
         palm,
-        input: [0; INPUT_READ_LEN],
+        scratch: [0; SCRATCH_LEN],
     };
     pump.run().await
 }
@@ -142,18 +147,30 @@ impl<I: I2c, P: Wait, D: DelayNs> Pump<'_, I, P, D> {
     }
 
     async fn apply(&mut self, command: PadCommand) {
-        let PadCommand::WriteConfig { id, payload } = command;
-        let written = self.pad.set_report(ReportType::Feature, id, &payload);
-        if written.await.is_err() {
-            log::warn!("pad: SET_REPORT feature {id} failed");
+        match command {
+            PadCommand::WriteConfig { id, payload } => {
+                let written = self.pad.set_report(ReportType::Feature, id, &payload);
+                if written.await.is_err() {
+                    log::warn!("pad: SET_REPORT feature {id} failed");
+                }
+            }
+            PadCommand::Diag(command) => {
+                let mut console = Console {
+                    pad: &mut self.pad,
+                    link: self.link,
+                    buf: &mut self.scratch,
+                };
+                console.execute(command).await;
+            }
         }
     }
 
     async fn read_input(&mut self) {
-        match self.pad.read_input(&mut self.input).await {
+        let buf = &mut self.scratch[..INPUT_READ_LEN];
+        match self.pad.read_input(buf).await {
             Ok(Input::Report(report)) => {
                 self.health.ok();
-                let is_forwarded = self.link.push_report(report);
+                let is_forwarded = self.link.forward(report);
                 self.input_log.first_seen(report);
                 if !is_forwarded {
                     self.input_log.oversized(report.len());

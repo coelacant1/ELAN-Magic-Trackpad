@@ -7,6 +7,7 @@ use crate::MAX_FEATURE;
 pub(crate) const INPUT_MODE_TOUCHPAD: i32 = 3;
 pub(crate) const SWITCH_ON: i32 = 1;
 const LATENCY_NORMAL: i32 = 0;
+const LATENCY_HIGH: i32 = 1;
 const MAX_CACHED_FEATURES: usize = 12;
 /// Refuses longer configuration reports (the pad's are 2 bytes).
 const MAX_CONFIG_REPORT: usize = 32;
@@ -150,6 +151,12 @@ impl Features {
         fields.find(|config| config.is_in(id) && config.report_len == data.len())?;
         self.set(id, data);
         Some(padded(Some(data), data.len()))
+    }
+
+    /// Returns nothing if the pad has no latency mode.
+    pub(crate) fn latency_write(&mut self, high: bool) -> Option<(u8, ConfigReport)> {
+        let value = if high { LATENCY_HIGH } else { LATENCY_NORMAL };
+        Some(self.update(self.config.latency_mode?, value))
     }
 
     /// Restores what a new host expects: switches on, normal latency.
