@@ -1,0 +1,11 @@
+[package]
+name = "personality-magic-trackpad"
+description = "USB personality: Apple Magic Trackpad 2 emulation for the macOS trackpad driver"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+heapless.workspace = true
+libm.workspace = true
+touch.workspace = true

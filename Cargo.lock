@@ -353,6 +353,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "personality-magic-trackpad"
+version = "0.0.0"
+dependencies = [
+ "heapless",
+ "libm",
+ "touch",
+]
+
+[[package]]
 name = "personality-ptp"
 version = "0.0.0"
 dependencies = [
