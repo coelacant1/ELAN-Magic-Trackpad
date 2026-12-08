@@ -17,7 +17,7 @@ use ble_hid::{
     TableMemory, add_gap,
 };
 use bridge_core::plan::Strategy;
-use bridge_core::{HostOs, Outcome};
+use bridge_core::{HostOs, Outcome, Variant};
 use embassy_executor::Spawner;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::signal::Signal;
@@ -107,8 +107,10 @@ fn restore_bond(stack: &BleStack, stored: Option<&ble_hid::Stored>) {
 fn is_mac_trackpad() -> bool {
     let remembered = storage::read_remembered_host();
     log::info!("ble: remembered host {:?}", remembered);
-    let detects = matches!(STRATEGY, Strategy::Auto { mac_trackpad: true });
-    detects && remembered == Some(HostOs::MacOs)
+    match STRATEGY {
+        Strategy::Fixed(variant) => variant == Variant::MacTrackpad,
+        Strategy::Auto { mac_trackpad } => mac_trackpad && remembered == Some(HostOs::MacOs),
+    }
 }
 
 async fn new_table() -> (Table, &'static mut TableMemory) {
