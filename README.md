@@ -22,11 +22,27 @@ SDA and SCL each need a pull-up resistor to 3V3 (2.2 kohm to 4.7 kohm).
 
 ## Build
 
-Install [rustup](https://rustup.rs). It reads the pinned toolchain from `rust-toolchain.toml`.
+Install [rustup](https://rustup.rs). It reads the pinned toolchain and target from
+`rust-toolchain.toml`. Then build, lint and test everything, firmware included:
 
 ```
-cargo test
+scripts/build.sh
 ```
+
+## Flash
+
+Install [picotool](https://github.com/raspberrypi/picotool). For the first flash, hold BOOTSEL
+while plugging in the Pico. Later flashes reboot the running firmware over USB.
+
+```
+scripts/picoload.sh
+```
+
+Holding the click with four fingers for 3 s also reboots into BOOTSEL.
+
+The firmware starts as a Precision Touchpad and switches to the Magic Trackpad when it detects
+macOS. The `variant-ptp` and `variant-mac` features of `boards/rp2040` fix one personality.
+The log goes to a USB serial port and to GP4 (UART, 921600 baud).
 
 ## Layout
 
@@ -42,6 +58,8 @@ cargo test
 | `crates/personality-ptp` | Precision Touchpad personality: report passthrough, gesture mouse |
 | `crates/personality-magic-trackpad` | Magic Trackpad 2 personality: encoder, feature reports |
 | `platforms/rp2040` | RP2040 boot requests, logging, flash storage, pin checks, picotool reset |
+| `boards/rp2040` | Raspberry Pi Pico firmware |
+| `scripts` | Build and flash commands |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
 | `crates/i2c-mock` | Scripted HID over I2C device with a virtual clock, for the tests |
 | `tools/uf2` | ELF to UF2 converter and flasher for the XIAO nRF52840's bootloader |
