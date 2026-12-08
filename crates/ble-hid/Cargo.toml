@@ -1,0 +1,29 @@
+[package]
+name = "ble-hid"
+description = "HID over GATT: the attribute tables, host requests, input queue and bond records"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bridge-core.workspace = true
+embassy-sync.workspace = true
+embassy-time.workspace = true
+embedded-storage-async.workspace = true
+hid-descriptor.workspace = true
+heapless.workspace = true
+log.workspace = true
+pad-service.workspace = true
+personality-magic-trackpad.workspace = true
+personality-ptp.workspace = true
+trouble-host.workspace = true
+usb-support.workspace = true
+
+[dev-dependencies]
+# implement the critical section that the queues and tables take
+critical-section = { workspace = true, features = ["std"] }
+embassy-futures.workspace = true
+# supply the send timeout's clock and queue it without the embassy executor
+embassy-time = { workspace = true, features = ["generic-queue-8", "mock-driver"] }
+fixtures.workspace = true
+i2c-mock.workspace = true

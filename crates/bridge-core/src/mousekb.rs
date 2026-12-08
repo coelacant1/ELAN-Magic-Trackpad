@@ -28,6 +28,34 @@ pub const REPORT_DESCRIPTOR: &[u8] = &[
     0xC0,
 ];
 
+const REPORT_ID_ITEM: u8 = 0x85;
+const ITEM_SIZE_MASK: u8 = 0b11;
+const LONG_DATA_LEN: usize = 4;
+
+/// Copies [`REPORT_DESCRIPTOR`] with other report IDs.
+///
+/// This lets it share a table with the reports of another device.
+pub fn report_descriptor_with_ids(mouse: u8, keyboard: u8) -> [u8; REPORT_DESCRIPTOR.len()] {
+    let mut descriptor = [0u8; REPORT_DESCRIPTOR.len()];
+    descriptor.copy_from_slice(REPORT_DESCRIPTOR);
+    let mut at = 0;
+    while let Some(&prefix) = descriptor.get(at) {
+        if let (REPORT_ID_ITEM, Some(id)) = (prefix, descriptor.get_mut(at + 1)) {
+            *id = match *id {
+                REPORT_ID_MOUSE => mouse,
+                REPORT_ID_KEYBOARD => keyboard,
+                other => other,
+            };
+        }
+        let data_len = match prefix & ITEM_SIZE_MASK {
+            3 => LONG_DATA_LEN,
+            len => usize::from(len),
+        };
+        at += 1 + data_len;
+    }
+    descriptor
+}
+
 pub fn mouse_report(mouse: &MouseReport) -> [u8; 8] {
     let [x_low, x_high] = mouse.dx.to_le_bytes();
     let [y_low, y_high] = mouse.dy.to_le_bytes();
@@ -61,6 +89,18 @@ pub fn keyboard_report(keys: &KeyState) -> [u8; 9] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn renumbers_only_the_report_ids() {
+        let renumbered = report_descriptor_with_ids(0x21, 0x22);
+        let changed: heapless::Vec<(u8, u8), 4> = renumbered
+            .windows(2)
+            .zip(REPORT_DESCRIPTOR.windows(2))
+            .filter(|(new, old)| new[1] != old[1])
+            .map(|(new, _)| (new[0], new[1]))
+            .collect();
+        assert_eq!(changed, [(REPORT_ID_ITEM, 0x21), (REPORT_ID_ITEM, 0x22)]);
+    }
 
     #[test]
     fn mouse_report_is_little_endian_and_signed() {

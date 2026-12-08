@@ -75,6 +75,7 @@ XIAO.
 | `crates/pad-service` | Pad setup, feature report cache, input report pump, diagnostic console |
 | `crates/usb-support` | USB device state, mouse and keyboard reports, serial log and console |
 | `crates/usb-transport` | USB device setup and the personality a board runs |
+| `crates/ble-hid` | HID over GATT services, host requests, input queue, bond records |
 | `crates/personality-ptp` | Precision Touchpad personality: report passthrough, gesture mouse |
 | `crates/personality-magic-trackpad` | Magic Trackpad 2 personality: encoder, feature reports |
 | `platforms/rp2040` | RP2040 boot requests, logging, flash storage, pin checks, picotool reset |
