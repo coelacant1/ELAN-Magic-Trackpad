@@ -8,6 +8,9 @@ pub mod mousekb;
 pub mod plan;
 pub mod storage;
 
+/// Lists (vendor, product) of the two personalities and the console-only device.
+pub const BRIDGE_USB_IDS: [(u16, u16); 3] = [(0x1209, 0x0001), (0x1209, 0x0002), (0x05AC, 0x0265)];
+
 /// The USB device the bridge presents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Variant {

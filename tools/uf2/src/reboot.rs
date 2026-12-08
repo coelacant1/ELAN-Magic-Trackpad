@@ -8,11 +8,10 @@ use std::io::Write;
 use std::thread;
 use std::time::Duration;
 
+use bridge_core::BRIDGE_USB_IDS;
 use serialport::SerialPortType;
 
 const SEEED_VENDOR_ID: u16 = 0x2886;
-/// Lists (vendor, product) of the two personalities and the console-only device.
-const BRIDGE_USB_IDS: [(u16, u16); 3] = [(0x1209, 0x0001), (0x1209, 0x0002), (0x05AC, 0x0265)];
 const BAUD: u32 = 115_200;
 const BOOTLOADER_COMMAND: &[u8] = b"\r\nbootloader\r\n";
 const SETTLE: Duration = Duration::from_millis(300);
