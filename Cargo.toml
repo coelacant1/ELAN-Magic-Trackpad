@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "tools/*"]
+members = ["crates/*", "platforms/*", "tools/*"]
+# platform and board code builds only for its own target
+default-members = ["crates/*", "tools/*"]
 
 [workspace.package]
 edition = "2024"
@@ -9,8 +11,15 @@ publish = false
 
 [workspace.dependencies]
 bridge-core = { path = "crates/bridge-core" }
+cortex-m = { version = "0.7", features = ["inline-asm"] }
 critical-section = "1"
 embassy-futures = "0.1"
+embassy-rp = { version = "0.10", features = [
+    "critical-section-impl",
+    "rom-func-cache",
+    "rp2040",
+    "time-driver",
+] }
 embassy-sync = "0.8"
 embassy-time = "0.5"
 embassy-usb = { version = "0.6", features = ["max-interface-count-8", "max-handler-count-8"] }
@@ -25,5 +34,18 @@ i2c-mock = { path = "crates/i2c-mock" }
 libm = "0.2"
 log = "0.4"
 pad-service = { path = "crates/pad-service" }
+platform-rp2040 = { path = "platforms/rp2040" }
+portable-atomic = { version = "1", features = ["critical-section"] }
+static_cell = "2.1"
 touch = { path = "crates/touch" }
 usb-support = { path = "crates/usb-support" }
+
+[profile.release]
+debug = 2
+lto = true
+opt-level = "s"
+codegen-units = 1
+incremental = false
+
+[profile.dev]
+opt-level = 1
