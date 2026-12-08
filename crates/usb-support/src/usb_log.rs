@@ -61,28 +61,61 @@ async fn send_log<'d, D: Driver<'d>>(sender: &mut Sender<'d, D>) -> ! {
 
 async fn read_console<'d, D: Driver<'d>>(receiver: &mut Receiver<'d, D>) -> ! {
     let mut packet = [0; MAX_PACKET_LEN];
-    let mut line = Line::new();
+    let mut lines = LineReader::default();
     loop {
         receiver.wait_connection().await;
         // read nothing from a host that disconnects meanwhile
         let len = receiver.read_packet(&mut packet).await.unwrap_or(0);
         for &byte in &packet[..len] {
-            accept_console_byte(&mut line, byte);
+            if let Some(line) = lines.accept(byte) {
+                // drop the line if the console is behind
+                let _ = CONSOLE.try_send(line);
+            }
         }
     }
 }
 
-/// Keeps printable ASCII and queues the line at CR or LF.
-fn accept_console_byte(line: &mut Line, byte: u8) {
-    match byte {
-        b'\r' | b'\n' if !line.is_empty() => {
-            // drop the line if the console is behind
-            let _ = CONSOLE.try_send(core::mem::take(line));
+/// Collects typed bytes into lines.
+#[derive(Default)]
+struct LineReader {
+    line: Line,
+    is_overlong: bool,
+}
+
+impl LineReader {
+    /// Keeps printable ASCII and returns the line that CR or LF completes.
+    ///
+    /// A line over the limit is dropped whole: a cut command could write other bytes.
+    fn accept(&mut self, byte: u8) -> Option<Line> {
+        match byte {
+            b'\r' | b'\n' if core::mem::take(&mut self.is_overlong) => {
+                log::warn!("console: ignored a line over {MAX_LINE_LEN} characters");
+                self.line.clear();
+            }
+            b'\r' | b'\n' if !self.line.is_empty() => return Some(core::mem::take(&mut self.line)),
+            b' '..=b'~' => self.is_overlong |= self.line.push(byte.into()).is_err(),
+            _ => {}
         }
-        b' '..=b'~' => {
-            // cut a line at MAX_LINE_LEN
-            let _ = line.push(byte.into());
-        }
-        _ => {}
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    extern crate std;
+
+    use std::vec::Vec;
+
+    use super::*;
+
+    #[test]
+    fn overlong_line_is_dropped_whole() {
+        let mut lines = LineReader::default();
+        let typed = "w "
+            .bytes()
+            .chain([b'a'; MAX_LINE_LEN])
+            .chain(*b"\r\nscan\r");
+        let completed: Vec<Line> = typed.filter_map(|byte| lines.accept(byte)).collect();
+        assert_eq!(completed, ["scan"]);
     }
 }
