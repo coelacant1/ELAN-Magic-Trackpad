@@ -94,7 +94,7 @@ on the serial console. It is a Magic Trackpad over Bluetooth if the last USB hos
 | `platforms/nrf52840` | nRF52840 boot requests, logging, flash storage, pin checks, I2C fixes |
 | `boards/nrf52840` | Seeed Studio XIAO nRF52840 firmware |
 | `scripts` | Build and flash commands |
-| `crates/fixtures` | Captures from the touchpad, shared by the tests |
+| `crates/fixtures` | Captures from the touchpad, shared by the tests and `padtest` |
 | `crates/i2c-mock` | Scripted HID over I2C device with a virtual clock, for the tests |
 | `tools/uf2` | ELF to UF2 converter and flasher for the XIAO nRF52840's bootloader |
 | `tools/padtest` | Test tool for the bridge's serial console: `cargo run -p padtest -- --help` |

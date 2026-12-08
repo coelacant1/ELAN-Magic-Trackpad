@@ -1,15 +1,17 @@
-//! The command line, parsed completely before any port is opened.
+//! The command line, parsed completely before any port or device is opened.
 
 use std::time::Duration;
 
 pub const USAGE: &str = "\
-padtest - test tool for the touchpad bridge
+padtest - end-to-end test of the touchpad bridge
 
-usage: padtest --list
+usage: padtest [--port <serial port>] --snapshot <secs>
+       padtest --list
        padtest console [--port <serial port>] [--listen <secs>] [<command>...]
 
-  --list             list serial ports and name the bridge's, then exit
   --port <name>      bridge console port (default: the bridge's USB serial port)
+  --snapshot <secs>  follow the bridge for <secs> seconds and print a plain-text summary
+  --list             list serial ports and multitouch devices, then exit
 
 console: send firmware console commands and print the replies, e.g.
   padtest console scan
@@ -28,7 +30,14 @@ const SLEEP_PREFIX: &str = "sleep ";
 pub enum Command {
     Help,
     List,
+    Session(Session),
     Console(ConsoleOptions),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Session {
+    pub port: Option<String>,
+    pub snapshot: Duration,
 }
 
 #[derive(Debug, PartialEq)]
@@ -47,10 +56,7 @@ pub struct ConsoleOptions {
 pub fn parse(args: &[String]) -> Result<Command, String> {
     match args.first().map(String::as_str) {
         Some("console") => console(&args[1..]),
-        Some("--list" | "-l") if args.len() == 1 => Ok(Command::List),
-        Some("-h" | "--help") => Ok(Command::Help),
-        Some(other) => Err(format!("unknown argument: {other}")),
-        None => Err("nothing to do".into()),
+        _ => session(args),
     }
 }
 
@@ -65,6 +71,30 @@ fn port_value<'a>(rest: &mut impl Iterator<Item = &'a String>) -> Result<String,
     rest.next()
         .cloned()
         .ok_or_else(|| "--port needs a value".into())
+}
+
+fn session(args: &[String]) -> Result<Command, String> {
+    let (mut port, mut snapshot, mut list) = (None, None, false);
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        match arg.as_str() {
+            "--port" | "-p" => port = Some(port_value(&mut rest)?),
+            "--snapshot" | "-s" => {
+                let value = rest.next().ok_or("--snapshot needs a number of seconds")?;
+                let duration = seconds(value).filter(|d| !d.is_zero());
+                let bad = || format!("bad --snapshot value: {value} (0 < secs <= {MAX_SECONDS})");
+                snapshot = Some(duration.ok_or_else(bad)?);
+            }
+            "--list" | "-l" => list = true,
+            "-h" | "--help" => return Ok(Command::Help),
+            other => return Err(format!("unknown argument: {other}")),
+        }
+    }
+    if list {
+        return Ok(Command::List);
+    }
+    let snapshot = snapshot.ok_or("nothing to do (give --snapshot or --list)")?;
+    Ok(Command::Session(Session { port, snapshot }))
 }
 
 /// Reads `sleep N` as a pause, and other text as a command.
@@ -113,6 +143,9 @@ mod tests {
 
     #[test]
     fn rejects_durations_that_cannot_be_waited() {
+        for value in ["0", "-1", "nan", "inf", "1e30", "x"] {
+            assert!(parsed(&format!("--snapshot {value}")).is_err(), "{value}");
+        }
         assert!(parsed("console --listen 1e30").is_err());
         for command in ["sleep -1", "sleep inf", "sleep 1e30"] {
             assert!(step(command).is_err(), "{command}");
@@ -125,6 +158,8 @@ mod tests {
     fn options_never_reach_the_firmware_or_the_port_search() {
         assert_eq!(parsed("console --help"), Ok(Command::Help));
         assert!(parsed("console --lisen 3").is_err());
-        assert!(parsed("console --port").is_err());
+        for line in ["--port", "console --port"] {
+            assert!(parsed(line).is_err(), "{line}");
+        }
     }
 }

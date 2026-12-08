@@ -15,6 +15,7 @@ bridge-core = { path = "crates/bridge-core" }
 cortex-m = { version = "0.7", features = ["inline-asm"] }
 cortex-m-rt = "0.7"
 critical-section = "1"
+ctrlc = { version = "3.4", features = ["termination"] }
 embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread"] }
 embassy-futures = "0.1"
 embassy-nrf = { version = "0.11", features = ["gpiote", "nrf52840", "time-driver-rtc1"] }
