@@ -42,6 +42,7 @@ const X: i32 = 1500;
 const Y: i32 = 900;
 const SIZE_NOT_MEASURED: i32 = 0xFF;
 const DETECT_MAC_AFTER_MS: u32 = 1000;
+const BOOTLOADER_HOLD_MS: u64 = 3000;
 
 static CLOCK: Mutex<()> = Mutex::new(());
 
@@ -183,6 +184,20 @@ impl Rig {
             field.unwrap().set(&mut report[1..], value);
         }
         RawReport::from_slice(&report).unwrap()
+    }
+
+    /// Builds a pressed four finger frame, one finger per report.
+    fn four_finger_click(&self) -> [RawReport; 4] {
+        let layout = &self.pad.layout;
+        core::array::from_fn(|finger| {
+            let mut report = self.touch(0, true, true);
+            let data = &mut report[1..];
+            let slot = layout.fingers[0];
+            slot.contact_id.unwrap().set(data, finger as i32);
+            let count = if finger == 0 { 4 } else { 0 };
+            layout.contact_count.unwrap().set(data, count);
+            report
+        })
     }
 
     /// Queues one of the pad's reports and waits one frame interval.
@@ -329,6 +344,20 @@ fn only_a_host_without_feature_requests_reboots_as_mac_trackpad() {
         pass_ms(2 * TICK_MS).await;
     });
     assert_eq!(outcome, None);
+}
+
+#[test]
+fn bootloader_hold_works_while_the_host_drives_the_touchpad() {
+    let rig = Rig::new();
+    let outcome = rig.run(None, async {
+        rig.set_input_mode(MODE_TOUCHPAD).await;
+        for _ in 0..=BOOTLOADER_HOLD_MS / (4 * FRAME_MS) + 1 {
+            for report in rig.four_finger_click() {
+                rig.feed(&report).await;
+            }
+        }
+    });
+    assert_eq!(outcome, Some(Outcome::Bootloader));
 }
 
 fn host_mode(rig: &Rig) -> u8 {

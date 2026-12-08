@@ -225,12 +225,12 @@ impl<'d, P: ReportSink, M: ReportSink> PtpPersonality<'d, P, M> {
         {
             return Some(Outcome::Pair);
         }
-        if self.passthrough {
-            return None;
-        }
         self.palm_guard.apply(&mut frame, link.palm_detected());
         if self.escape.update(&frame, now_us) {
             return Some(Outcome::Bootloader);
+        }
+        if self.passthrough {
+            return None;
         }
         self.engine.frame(&frame, now_us);
         None
