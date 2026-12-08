@@ -10,5 +10,6 @@ bridge-core.workspace = true
 ctrlc.workspace = true
 fixtures.workspace = true
 hid-descriptor.workspace = true
+ratatui.workspace = true
 serialport.workspace = true
 touch.workspace = true

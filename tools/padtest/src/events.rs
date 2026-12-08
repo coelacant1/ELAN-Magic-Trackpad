@@ -18,8 +18,9 @@ pub enum Event {
     MacFrame(MacFrame),
 }
 
-/// The receiving end of the event queue.
+/// Both ends of the event queue.
 pub struct Link {
+    pub tx: SyncSender<Event>,
     pub rx: Receiver<Event>,
 }
 
@@ -45,17 +46,42 @@ pub struct MacDevice {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MacFinger {
+    pub identifier: i32,
     pub state: i32,
+    /// Normalized, y = 0 at the bottom (near the user).
+    pub x: f32,
+    pub y: f32,
+    pub size: f32,
+    pub major: f32,
+    pub minor: f32,
+    pub angle: f32,
 }
 
 impl MacFinger {
     pub fn touching(&self) -> bool {
         matches!(self.state, MT_STATE_MAKE_TOUCH | MT_STATE_TOUCHING)
     }
+
+    pub fn state_name(&self) -> &'static str {
+        match self.state {
+            0 => "none",
+            1 => "start",
+            2 => "hover",
+            MT_STATE_MAKE_TOUCH => "make",
+            MT_STATE_TOUCHING => "touch",
+            5 => "break",
+            6 => "linger",
+            7 => "out",
+            _ => "?",
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
 pub struct MacFrame {
+    pub frame: i32,
     pub family: i32,
+    pub device_id: u64,
+    pub ts: f64,
     pub fingers: Vec<MacFinger>,
 }

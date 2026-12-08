@@ -5,13 +5,13 @@ use std::time::Duration;
 pub const USAGE: &str = "\
 padtest - end-to-end test of the touchpad bridge
 
-usage: padtest [--port <serial port>] --snapshot <secs>
-       padtest --list
+usage: padtest [--port <serial port>] [--snapshot <secs>] [--record] [--list]
        padtest console [--port <serial port>] [--listen <secs>] [<command>...]
 
   --port <name>      bridge console port (default: the bridge's USB serial port)
-  --snapshot <secs>  follow the bridge for <secs> seconds and print a plain-text summary
+  --snapshot <secs>  run headless for <secs> seconds and print a plain-text summary
   --list             list serial ports and multitouch devices, then exit
+  --record           start recording a session log immediately (see `l`)
 
 console: send firmware console commands and print the replies, e.g.
   padtest console scan
@@ -19,7 +19,11 @@ console: send firmware console commands and print the replies, e.g.
   commands: r <reg> [len] | g <id> [len] | i <id> [len] | s <id> <hex..> | w <hex..> | scan |
             raw on|off | reinit | native on|tunnel [val] | native off | sweep [a] [b] | fsweep |
             t <reg> | tsweep [a] [b] | watch <secs> [reg..] | power on|off |
-            latency normal|high | inject <fingers> [hold|swipe] [ms]";
+            latency normal|high | inject <fingers> [hold|swipe] [ms]
+
+TUI keys: q / Ctrl-C quit, r reset stats + checklist, p pause, m rescan macOS devices,
+          l start/stop recording to padtest-logs/session-*.jsonl,
+          1-9 drop a labeled marker (legend on screen), 0 / space numbered marker";
 
 const DEFAULT_LISTEN: Duration = Duration::from_secs(3);
 /// Bounds every duration given on the command line to one day.
@@ -34,10 +38,12 @@ pub enum Command {
     Console(ConsoleOptions),
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Default, PartialEq)]
 pub struct Session {
     pub port: Option<String>,
-    pub snapshot: Duration,
+    /// Runs headless for this long instead of showing the UI.
+    pub snapshot: Option<Duration>,
+    pub record: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -74,27 +80,28 @@ fn port_value<'a>(rest: &mut impl Iterator<Item = &'a String>) -> Result<String,
 }
 
 fn session(args: &[String]) -> Result<Command, String> {
-    let (mut port, mut snapshot, mut list) = (None, None, false);
+    let mut session = Session::default();
+    let mut list = false;
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
         match arg.as_str() {
-            "--port" | "-p" => port = Some(port_value(&mut rest)?),
+            "--port" | "-p" => session.port = Some(port_value(&mut rest)?),
             "--snapshot" | "-s" => {
                 let value = rest.next().ok_or("--snapshot needs a number of seconds")?;
                 let duration = seconds(value).filter(|d| !d.is_zero());
                 let bad = || format!("bad --snapshot value: {value} (0 < secs <= {MAX_SECONDS})");
-                snapshot = Some(duration.ok_or_else(bad)?);
+                session.snapshot = Some(duration.ok_or_else(bad)?);
             }
             "--list" | "-l" => list = true,
+            "--record" => session.record = true,
             "-h" | "--help" => return Ok(Command::Help),
             other => return Err(format!("unknown argument: {other}")),
         }
     }
-    if list {
-        return Ok(Command::List);
-    }
-    let snapshot = snapshot.ok_or("nothing to do (give --snapshot or --list)")?;
-    Ok(Command::Session(Session { port, snapshot }))
+    Ok(match list {
+        true => Command::List,
+        false => Command::Session(session),
+    })
 }
 
 /// Reads `sleep N` as a pause, and other text as a command.

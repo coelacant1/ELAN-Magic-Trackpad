@@ -24,8 +24,6 @@ const MAX_FRAME_FINGERS: usize = 32;
 const MAX_STARTED_DEVICES: usize = 256;
 const SURFACE_UNITS_PER_MM: f64 = 100.0;
 
-// allow: part of the record the framework fills
-#[allow(dead_code)]
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct MtPoint {
@@ -33,8 +31,6 @@ struct MtPoint {
     y: f32,
 }
 
-// allow: the framework fills the whole record, which is only partly read
-#[allow(dead_code)]
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct MtFinger {
@@ -152,8 +148,8 @@ extern "C" fn on_frame(
     device: MTDeviceRef,
     fingers: *const MtFinger,
     count: i32,
-    _ts: f64,
-    _frame: i32,
+    ts: f64,
+    frame: i32,
 ) -> i32 {
     let Some(tx) = FRAMES.get() else { return 0 };
     let count = usize::try_from(count).map_or(0, |n| n.min(MAX_FRAME_FINGERS));
@@ -162,10 +158,22 @@ extern "C" fn on_frame(
         // SAFETY: the framework passes `count` records that live for this call
         false => unsafe { std::slice::from_raw_parts(fingers, count) },
     };
-    let fingers = records.iter().map(|f| MacFinger { state: f.state });
-    let (family, _) = identity(device);
+    let fingers = records.iter().map(|f| MacFinger {
+        identifier: f.identifier,
+        state: f.state,
+        x: f.norm_pos.x,
+        y: f.norm_pos.y,
+        size: f.size,
+        major: f.major_axis,
+        minor: f.minor_axis,
+        angle: f.angle,
+    });
+    let (family, device_id) = identity(device);
     let frame = MacFrame {
+        frame,
         family,
+        device_id,
+        ts,
         fingers: fingers.collect(),
     };
     // drop the frame if the queue is full (never block the framework)

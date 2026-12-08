@@ -9,11 +9,18 @@ use hid_descriptor::{ReportKind, parse};
 use touch::{ELAN_VENDOR_ID, Extras, Frame, FrameAssembler};
 
 const NATIVE_REPORT_ID: u8 = 0x5C;
+/// Contact width and height are reported in sensor traces.
+const TRACE_PITCH_MM: f64 = 3.8;
 /// Matches the length at which `pad-service` wraps a dump.
 const DUMP_LINE_BYTES: usize = 32;
 /// Matches the longest input read of `pad-service`.
 const MAX_DUMP_LEN: usize = 512;
 const DUMP_MARKER: &str = "raw +";
+
+pub fn traces_to_mm((width, height): (u8, u8)) -> (f64, f64) {
+    let mm = |traces: u8| f64::from(traces) * TRACE_PITCH_MM;
+    (mm(width), mm(height))
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConsoleItem {
@@ -100,7 +107,6 @@ impl Default for Decoder {
 }
 
 impl Decoder {
-    #[cfg(test)]
     pub fn pad_size_mm(&self) -> (f64, f64) {
         let geometry = self.assembler.geometry();
         (geometry.width_mm.into(), geometry.height_mm.into())
@@ -159,6 +165,7 @@ mod tests {
         assert!((f64::from(contact.y_mm) - 2144.0 * height / 2730.0).abs() < 1e-3);
         assert_eq!((contact.pressure, contact.size), (Some(0x2a), Some((8, 7))));
         assert_eq!(frame.scan_time_100us, Some(0xf3a6));
+        assert_eq!(traces_to_mm((8, 7)), (8.0 * 3.8, 7.0 * 3.8));
     }
 
     #[test]

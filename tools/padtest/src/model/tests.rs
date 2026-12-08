@@ -1,4 +1,3 @@
-use super::summary::Check;
 use super::*;
 
 fn line(text: &str) -> Event {
@@ -12,9 +11,15 @@ fn two_fingers(model: &mut Model, now: Instant) {
 }
 
 fn mac_frame(fingers: usize) -> Event {
-    let finger = MacFinger { state: 4 };
+    let finger = MacFinger {
+        state: 4,
+        ..MacFinger::default()
+    };
     Event::MacFrame(MacFrame {
+        frame: 7,
         family: OUR_FAMILY,
+        device_id: 1,
+        ts: 0.0,
         fingers: vec![finger; fingers],
     })
 }
@@ -34,6 +39,8 @@ fn checklist_follows_reports() {
     assert_eq!((pad.reports_total, pad.frames_total), (2, 1));
     assert_eq!((pad.max_contacts, pad.clicks), (2, 1));
     assert_eq!(pad.pressure_range, Some((0x26, 0x26)));
+    assert_eq!(pad.tracks[&0].pressure, Some(0x26));
+    assert_eq!(pad.tracks[&1].pressure, None);
     assert_eq!(model.log.len(), 1);
     let summary = model.summary(1.0);
     assert!(summary.contains("[PASS] pad reports arriving"));
@@ -55,6 +62,23 @@ fn compares_macos_with_fresh_pad_frames_only() {
     assert_eq!((model.mac.matched, model.mac.compared), (2, 3));
     assert_eq!(model.mac.max_contacts, 3);
     assert_eq!(state_of(&model, "macOS count = pad count"), Check::Pass);
+}
+
+#[test]
+fn pause_ignores_input_and_reset_keeps_the_log() {
+    let mut model = Model::new(true);
+    let now = Instant::now();
+    model.handle(line("pad: hello"), now);
+    model.paused = true;
+    two_fingers(&mut model, now);
+    assert_eq!(model.pad.reports_total, 0);
+    model.paused = false;
+    two_fingers(&mut model, now);
+    model.cursor_sample((0.0, 0.0));
+    model.cursor_sample((10.0, 0.0));
+    model.reset();
+    assert_eq!((model.pad.reports_total, model.log.len()), (0, 1));
+    assert_eq!(state_of(&model, "cursor moved"), Check::Pending);
 }
 
 #[test]

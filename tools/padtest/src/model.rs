@@ -1,4 +1,4 @@
-//! Statistics of the touches, built from the console and macOS events.
+//! Statistics and the current touches, built from the console and macOS events.
 
 mod summary;
 #[cfg(test)]
@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
 
 use touch::Frame;
+
+pub use summary::Check;
 
 use crate::events::{Event, MacDevice, MacFinger, MacFrame};
 use crate::macos::OUR_FAMILY;
@@ -49,6 +51,13 @@ impl RateMeter {
     }
 }
 
+/// Holds a contact's last measurement (only a frame's first contact carries one).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Track {
+    pub pressure: Option<u8>,
+    pub size: Option<(u8, u8)>,
+}
+
 /// What the pad's reports have shown so far.
 #[derive(Default)]
 pub struct Pad {
@@ -56,6 +65,7 @@ pub struct Pad {
     pub decoder: Decoder,
     pub frame: Frame,
     last_frame_at: Option<Instant>,
+    pub tracks: BTreeMap<u8, Track>,
     pub reports_total: u64,
     pub reports_by_id: BTreeMap<u8, u64>,
     pub frames_total: u64,
@@ -82,6 +92,7 @@ pub struct Mac {
     pub frames_total: u64,
     pub rate: RateMeter,
     last_frame_at: Option<Instant>,
+    pub last_frame_no: i32,
     pub max_contacts: usize,
     pub compared: u64,
     pub matched: u64,
@@ -92,6 +103,10 @@ pub struct Mac {
 
 #[derive(Default)]
 pub struct Model {
+    pub paused: bool,
+    pub rec_status: Option<String>,
+    pub rec_last_file: Option<String>,
+    pub port: Option<String>,
     pub serial_status: String,
     pub log: VecDeque<String>,
     pub log_total: u64,
@@ -111,20 +126,38 @@ impl Model {
         }
     }
 
+    /// Clears the statistics and checklist; keeps the connection and the log.
+    pub fn reset(&mut self) {
+        self.pad = Pad::default();
+        self.mac = Mac {
+            supported: self.mac.supported,
+            devices: std::mem::take(&mut self.mac.devices),
+            cursor: self.mac.cursor,
+            cursor_origin: self.mac.cursor,
+            ..Mac::default()
+        };
+    }
+
     pub fn handle(&mut self, event: Event, now: Instant) {
         match event {
             Event::SerialOpen(name) => {
                 self.serial_status = format!("connected to {name}, raw dump on");
+                self.port = Some(name);
             }
-            Event::SerialStatus(status) => self.serial_status = status,
-            Event::Line(line) => {
+            Event::SerialStatus(status) => {
+                self.serial_status = status;
+                self.port = None;
+            }
+            Event::Line(line) if !self.paused => {
                 for item in self.pad.parser.push_line(&line) {
                     self.console_item(item, now);
                 }
             }
             Event::MacDevices(devices) => self.mac.devices = devices,
-            Event::MacFrame(frame) if frame.family == OUR_FAMILY => self.mac_frame(frame, now),
-            Event::MacFrame(_) => {}
+            Event::MacFrame(frame) if !self.paused && frame.family == OUR_FAMILY => {
+                self.mac_frame(frame, now);
+            }
+            Event::Line(_) | Event::MacFrame(_) => {}
         }
     }
 
@@ -146,6 +179,7 @@ impl Model {
         mac.frames_total += 1;
         mac.rate.hit(now);
         mac.last_frame_at = Some(now);
+        mac.last_frame_no = frame.frame;
         mac.fingers = frame.fingers;
         let mac_count = mac.touch_count();
         mac.max_contacts = mac.max_contacts.max(mac_count);
@@ -161,7 +195,7 @@ impl Model {
     pub fn cursor_sample(&mut self, position: (f64, f64)) {
         let origin = *self.mac.cursor_origin.get_or_insert(position);
         let travel = (position.0 - origin.0).hypot(position.1 - origin.1);
-        if travel > CURSOR_MOVED_THRESHOLD {
+        if travel > CURSOR_MOVED_THRESHOLD && !self.paused {
             self.mac.cursor_moved = true;
         }
         self.mac.cursor = Some(position);
@@ -202,17 +236,22 @@ impl Pad {
         self.last_frame_at = Some(now);
     }
 
-    /// Updates the palm flag and the pressure and size ranges.
+    /// Updates the ranges and each touching contact's last measurement.
     fn measure(&mut self, frame: &Frame) {
+        let touching = |id: &u8| frame.contacts.iter().any(|c| c.id == *id);
+        self.tracks.retain(|id, _| touching(id));
         for contact in &frame.contacts {
             self.palm_seen |= !contact.confident;
             if let Some(p) = contact.pressure {
                 let (low, high) = self.pressure_range.unwrap_or((p, p));
                 self.pressure_range = Some((low.min(p), high.max(p)));
             }
+            let track = self.tracks.entry(contact.id).or_default();
             if let Some((width, height)) = contact.size {
                 let (max_w, max_h) = self.max_size.unwrap_or((width, height));
                 self.max_size = Some((max_w.max(width), max_h.max(height)));
+                track.pressure = contact.pressure;
+                track.size = contact.size;
             }
         }
     }
@@ -241,7 +280,16 @@ impl Pad {
 }
 
 impl Mac {
-    fn touch_count(&self) -> usize {
+    pub fn fresh(&self, now: Instant) -> bool {
+        self.last_frame_at
+            .is_some_and(|t| now.duration_since(t) < STALE_AFTER)
+    }
+
+    pub fn touch_count(&self) -> usize {
         self.fingers.iter().filter(|f| f.touching()).count()
+    }
+
+    pub fn listening(&self) -> bool {
+        self.devices.iter().any(|d| d.ours)
     }
 }

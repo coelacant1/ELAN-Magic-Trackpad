@@ -8,9 +8,12 @@ mod console;
 mod events;
 mod macos;
 mod model;
+mod recorder;
 mod report;
 mod serial;
 mod snapshot;
+mod tui;
+mod ui;
 
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -40,7 +43,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// Follows the bridge for a snapshot.
+/// Follows the bridge in the terminal UI, or headless for a snapshot.
 fn watch(session: Session) -> ExitCode {
     let quit = Arc::new(AtomicBool::new(false));
     let handler_quit = quit.clone();
@@ -54,8 +57,17 @@ fn watch(session: Session) -> ExitCode {
     // drop the list if the queue is already full (a rescan follows)
     let _ = tx.try_send(devices);
     // dropping the console sends `raw off`, on a panic too
-    let console = serial::spawn(session.port, tx);
+    let console = serial::spawn(session.port.clone(), tx.clone());
     let mut model = Model::new(macos::SUPPORTED);
-    let link = events::Link { rx };
-    snapshot::run(&mut model, &link, session.snapshot, &quit, console)
+    let link = events::Link { tx, rx };
+    match session.snapshot {
+        Some(duration) => snapshot::run(&mut model, &link, duration, &quit, console),
+        None => match tui::run(&mut model, &link, &quit, session.record) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("padtest: {error}");
+                ExitCode::FAILURE
+            }
+        },
+    }
 }

@@ -49,6 +49,7 @@ personality-ptp = { path = "crates/personality-ptp" }
 platform-nrf52840 = { path = "platforms/nrf52840" }
 platform-rp2040 = { path = "platforms/rp2040" }
 portable-atomic = { version = "1", features = ["critical-section"] }
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
 serialport = { version = "4.10", default-features = false }
 static_cell = "2.1"
 touch = { path = "crates/touch" }
