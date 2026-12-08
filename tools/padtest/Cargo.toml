@@ -1,0 +1,10 @@
+[package]
+name = "padtest"
+description = "Terminal end-to-end test of the touchpad bridge"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bridge-core.workspace = true
+serialport.workspace = true

@@ -1,0 +1,130 @@
+//! The command line, parsed completely before any port is opened.
+
+use std::time::Duration;
+
+pub const USAGE: &str = "\
+padtest - test tool for the touchpad bridge
+
+usage: padtest --list
+       padtest console [--port <serial port>] [--listen <secs>] [<command>...]
+
+  --list             list serial ports and name the bridge's, then exit
+  --port <name>      bridge console port (default: the bridge's USB serial port)
+
+console: send firmware console commands and print the replies, e.g.
+  padtest console scan
+  padtest console 'watch 20' 'sleep 21'      ('sleep N' waits N seconds while printing)
+  commands: r <reg> [len] | g <id> [len] | i <id> [len] | s <id> <hex..> | w <hex..> | scan |
+            raw on|off | reinit | native on|tunnel [val] | native off | sweep [a] [b] | fsweep |
+            t <reg> | tsweep [a] [b] | watch <secs> [reg..] | power on|off |
+            latency normal|high | inject <fingers> [hold|swipe] [ms]";
+
+const DEFAULT_LISTEN: Duration = Duration::from_secs(3);
+/// Bounds every duration given on the command line to one day.
+const MAX_SECONDS: f64 = 86_400.0;
+const SLEEP_PREFIX: &str = "sleep ";
+
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Help,
+    List,
+    Console(ConsoleOptions),
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Step {
+    Send(String),
+    Wait(Duration),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ConsoleOptions {
+    pub port: Option<String>,
+    pub listen: Duration,
+    pub steps: Vec<Step>,
+}
+
+pub fn parse(args: &[String]) -> Result<Command, String> {
+    match args.first().map(String::as_str) {
+        Some("console") => console(&args[1..]),
+        Some("--list" | "-l") if args.len() == 1 => Ok(Command::List),
+        Some("-h" | "--help") => Ok(Command::Help),
+        Some(other) => Err(format!("unknown argument: {other}")),
+        None => Err("nothing to do".into()),
+    }
+}
+
+fn seconds(text: &str) -> Option<Duration> {
+    let value: f64 = text.parse().ok()?;
+    (0.0..=MAX_SECONDS)
+        .contains(&value)
+        .then(|| Duration::from_secs_f64(value))
+}
+
+fn port_value<'a>(rest: &mut impl Iterator<Item = &'a String>) -> Result<String, String> {
+    rest.next()
+        .cloned()
+        .ok_or_else(|| "--port needs a value".into())
+}
+
+/// Reads `sleep N` as a pause, and other text as a command.
+fn step(command: &str) -> Result<Step, String> {
+    let pause = command.strip_prefix(SLEEP_PREFIX).map(str::trim);
+    match pause {
+        Some(text) if text.parse::<f64>().is_ok() => seconds(text)
+            .map(Step::Wait)
+            .ok_or_else(|| format!("bad pause: {command} (0 <= secs <= {MAX_SECONDS})")),
+        _ => Ok(Step::Send(command.to_string())),
+    }
+}
+
+fn console(args: &[String]) -> Result<Command, String> {
+    let mut options = ConsoleOptions {
+        port: None,
+        listen: DEFAULT_LISTEN,
+        steps: Vec::new(),
+    };
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        match arg.as_str() {
+            "--port" | "-p" => options.port = Some(port_value(&mut rest)?),
+            "--listen" => {
+                let duration = rest.next().and_then(|value| seconds(value));
+                options.listen = duration.ok_or("--listen needs a number of seconds")?;
+            }
+            "-h" | "--help" => return Ok(Command::Help),
+            option if option.starts_with('-') => {
+                return Err(format!("console: unknown option {option}"));
+            }
+            command => options.steps.push(step(command)?),
+        }
+    }
+    Ok(Command::Console(options))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parsed(line: &str) -> Result<Command, String> {
+        let args: Vec<String> = line.split_whitespace().map(String::from).collect();
+        parse(&args)
+    }
+
+    #[test]
+    fn rejects_durations_that_cannot_be_waited() {
+        assert!(parsed("console --listen 1e30").is_err());
+        for command in ["sleep -1", "sleep inf", "sleep 1e30"] {
+            assert!(step(command).is_err(), "{command}");
+        }
+        assert_eq!(step("sleep 2"), Ok(Step::Wait(Duration::from_secs(2))));
+        assert_eq!(step("sleep x"), Ok(Step::Send("sleep x".into())));
+    }
+
+    #[test]
+    fn options_never_reach_the_firmware_or_the_port_search() {
+        assert_eq!(parsed("console --help"), Ok(Command::Help));
+        assert!(parsed("console --lisen 3").is_err());
+        assert!(parsed("console --port").is_err());
+    }
+}

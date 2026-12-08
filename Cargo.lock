@@ -1510,6 +1510,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "padtest"
+version = "0.0.0"
+dependencies = [
+ "bridge-core",
+ "serialport",
+]
+
+[[package]]
 name = "parking_lot"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
