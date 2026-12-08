@@ -954,6 +954,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "nrf52840"
+version = "0.0.0"
+dependencies = [
+ "bridge-core",
+ "cortex-m",
+ "cortex-m-rt",
+ "embassy-executor",
+ "embassy-nrf",
+ "embassy-sync",
+ "embassy-time",
+ "embassy-usb",
+ "log",
+ "pad-service",
+ "platform-nrf52840",
+ "static_cell",
+ "usb-support",
+ "usb-transport",
+]
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

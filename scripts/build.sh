@@ -12,5 +12,5 @@ cargo test --locked
 # split the options into words
 cargo clippy $firmware --locked -- -D warnings
 cargo build --release $firmware --locked
-cargo clippy -p platform-nrf52840 $nrf -- -D warnings
-cargo clippy -p platform-nrf52840 --features ble $nrf -- -D warnings
+cargo clippy -p nrf52840 $nrf -- -D warnings
+cargo build --release -p nrf52840 $nrf

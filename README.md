@@ -1,7 +1,8 @@
 # ELAN-KTH3764AWS-Magic-Trackpad
 
 Firmware that makes the ELAN touchpad of a Dell XPS 15 9520/9530 a standalone USB touchpad.
-A Raspberry Pi Pico (RP2040) reads the touchpad over I2C and presents it as a USB HID device.
+A Raspberry Pi Pico (RP2040) or a Seeed Studio XIAO nRF52840 reads the touchpad over I2C and
+presents it as a USB HID device.
 The device reports as an Apple Magic Trackpad 2 on macOS and as a Precision Touchpad on Windows
 and Linux.
 
@@ -11,25 +12,26 @@ and Linux.
 
 Solder to the test pads on the back of the touchpad.
 SDA and SCL each need a pull-up resistor to 3V3 (2.2 kohm to 4.7 kohm).
+The XIAO also runs without them, on its internal pull-ups, over short wires.
 
-| Touchpad pad | Pico pin |
-|---|---|
-| SDA | GP0 |
-| SCL | GP1 |
-| INT (active low) | GP2 |
-| 3V3 | 3V3 |
-| GND | GND |
+| Touchpad pad | Pico pin | XIAO pin (nRF52840) |
+|---|---|---|
+| SDA | GP0 | D4 (P0.04) |
+| SCL | GP1 | D5 (P0.05) |
+| INT (active low) | GP2 | D2 (P0.28) |
+| 3V3 | 3V3 | 3V3 |
+| GND | GND | GND |
 
 ## Build
 
-Install [rustup](https://rustup.rs). It reads the pinned toolchain and target from
+Install [rustup](https://rustup.rs). It reads the pinned toolchain and targets from
 `rust-toolchain.toml`. Then build, lint and test everything, firmware included:
 
 ```
 scripts/build.sh
 ```
 
-## Flash
+## Flash the Pico
 
 Install [picotool](https://github.com/raspberrypi/picotool). For the first flash, hold BOOTSEL
 while plugging in the Pico. Later flashes reboot the running firmware over USB.
@@ -40,9 +42,25 @@ scripts/picoload.sh
 
 Holding the click with four fingers for 3 s also reboots into BOOTSEL.
 
+## Flash the XIAO
+
+Double-tap the XIAO's reset button, so its UF2 bootloader shows a drive. Then copy the
+firmware onto it:
+
+```
+cargo run --release -p uf2 -- flash target/thumbv7em-none-eabihf/release/nrf52840
+```
+
+The firmware replaces the SoftDevice that the XIAO ships with, so Arduino or CircuitPython
+programs that need it stop working until it is installed again. Holding the click with four
+fingers for 3 s also starts the bootloader.
+
+## Use
+
 The firmware starts as a Precision Touchpad and switches to the Magic Trackpad when it detects
-macOS. The `variant-ptp` and `variant-mac` features of `boards/rp2040` fix one personality.
-The log goes to a USB serial port and to GP4 (UART, 921600 baud).
+macOS. The `variant-ptp` and `variant-mac` features of a board fix one personality.
+The log goes to a USB serial port and to a UART pin at 921600 baud: GP4 on the Pico, D6 on the
+XIAO.
 
 ## Layout
 
@@ -62,6 +80,7 @@ The log goes to a USB serial port and to GP4 (UART, 921600 baud).
 | `platforms/rp2040` | RP2040 boot requests, logging, flash storage, pin checks, picotool reset |
 | `boards/rp2040` | Raspberry Pi Pico firmware |
 | `platforms/nrf52840` | nRF52840 boot requests, logging, flash storage, pin checks, I2C fixes |
+| `boards/nrf52840` | Seeed Studio XIAO nRF52840 firmware |
 | `scripts` | Build and flash commands |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
 | `crates/i2c-mock` | Scripted HID over I2C device with a virtual clock, for the tests |
