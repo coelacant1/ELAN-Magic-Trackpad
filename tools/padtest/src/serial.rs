@@ -55,6 +55,17 @@ pub fn detect_port() -> Option<String> {
     pick_port(&serialport::available_ports().ok()?)
 }
 
+/// Returns the USB (vendor, product) of the named port.
+pub fn usb_id(name: &str) -> Option<(u16, u16)> {
+    // treat a failed listing as unknown (the caller reports it)
+    let ports = serialport::available_ports().ok()?;
+    let port = ports.into_iter().find(|port| port.port_name == name)?;
+    match port.port_type {
+        SerialPortType::UsbPort(usb) => Some((usb.vid, usb.pid)),
+        _ => None,
+    }
+}
+
 /// Splits bytes into lines of bounded length.
 #[derive(Default)]
 struct Lines(Vec<u8>);

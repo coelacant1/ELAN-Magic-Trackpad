@@ -4,6 +4,8 @@ use std::io::{self, Write};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use bridge_core::CONSOLE_USB_ID;
+
 use crate::events::{Event, Link, MacFrame};
 use crate::{macos, serial};
 
@@ -87,6 +89,12 @@ impl<'a> Bridge<'a> {
         thread::sleep(REBOOT_GRACE);
         let gone = || ("console", "bridge did not come back".to_string());
         let port = wait_port(fixed).ok_or_else(gone)?;
+        // expect the console-only device exactly while the bridge uses Bluetooth
+        let on_bluetooth = serial::usb_id(&port) == Some(CONSOLE_USB_ID);
+        if on_bluetooth != (transport == "bluetooth") {
+            let detail = format!("the firmware did not switch to {transport}");
+            return Err(("switch", detail));
+        }
         let absent = || {
             let detail = "no emulated Magic Trackpad (family 129) appeared";
             ("macOS device", detail.to_string())
