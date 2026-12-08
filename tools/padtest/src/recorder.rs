@@ -72,8 +72,8 @@ impl Recorder {
 
     /// Starts a log in `dir`, or ends the running one.
     pub fn toggle(&mut self, dir: &Path) -> io::Result<()> {
-        if let Some(mut log) = self.log.take() {
-            return log.out.flush();
+        if self.active() {
+            return self.finish();
         }
         let since_epoch = SystemTime::now().duration_since(UNIX_EPOCH);
         // name by 0 if the clock reads before 1970
@@ -93,6 +93,11 @@ impl Recorder {
         };
         self.marker("recording started", Instant::now());
         Ok(())
+    }
+
+    /// Ends the running log, if any, and reports a failed last write.
+    pub fn finish(&mut self) -> io::Result<()> {
+        self.log.take().map_or(Ok(()), |mut log| log.out.flush())
     }
 
     /// Describes the running recording for the status line.

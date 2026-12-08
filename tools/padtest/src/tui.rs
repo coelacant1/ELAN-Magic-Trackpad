@@ -104,5 +104,5 @@ pub fn run(model: &mut Model, link: &Link, quit: &AtomicBool, record: bool) -> i
         Ok(())
     })();
     ratatui::restore();
-    result
+    result.and(app.recorder.finish())
 }
