@@ -249,7 +249,7 @@ impl Parser {
         let range = &mut self.locals.range;
         match item.tag {
             local_tag::USAGE => {
-                // drop usages past MAX_USAGES (no touchpad field sits that deep)
+                // drop usages past MAX_USAGES (no touchpad field has an index that high)
                 let _ = self.locals.usages.push(usage);
             }
             local_tag::USAGE_MIN => *range = Some((usage, range.map_or(usage, |r| r.1))),

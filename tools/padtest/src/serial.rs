@@ -227,6 +227,7 @@ impl Console {
 
 impl Drop for Console {
     fn drop(&mut self) {
+        // ignore the acknowledgement (a drop has no caller to tell)
         self.shutdown();
     }
 }

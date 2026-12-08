@@ -51,6 +51,7 @@ fn candidate_mount_points() -> Vec<PathBuf> {
 }
 
 fn subdirectories(dir: &Path) -> Vec<PathBuf> {
+    // skip a parent this system lacks or cannot list, and unreadable entries
     let Ok(entries) = fs::read_dir(dir) else {
         return Vec::new();
     };

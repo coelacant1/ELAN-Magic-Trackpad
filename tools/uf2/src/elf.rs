@@ -1,6 +1,6 @@
 //! Reads the loadable bytes of a 32-bit little-endian ELF at their load (physical) addresses.
 //!
-//! Parsed by hand: an ELF crate would be this tool's only dependency.
+//! Parsed by hand: only a few fields of the loadable segments are needed.
 
 const MAGIC: &[u8; 4] = b"\x7FELF";
 const CLASS_32: u8 = 1;

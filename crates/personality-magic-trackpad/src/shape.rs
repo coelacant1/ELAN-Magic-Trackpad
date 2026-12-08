@@ -15,6 +15,8 @@ use touch::Contact;
 const AXIS_UNITS_PER_TRACE: u16 = 16;
 const MAJOR_RANGE: (u8, u8) = (0x50, 0xA0);
 const MINOR_RANGE: (u8, u8) = (0x48, 0x90);
+// scale a trace area (width x height) into the size range
+const SIZE_PER_AREA: (u32, u32) = (2, 3);
 const SIZE_RANGE: (u8, u8) = (0x14, 0x40);
 const MIN_PRESSURE: u8 = 0x19;
 
@@ -50,7 +52,8 @@ impl Shape {
         Some(Self {
             major: axis(width.max(height), MAJOR_RANGE),
             minor: axis(width.min(height), MINOR_RANGE),
-            size: (area * 2 / 3).clamp(min_size.into(), max_size.into()) as u8,
+            size: (area * SIZE_PER_AREA.0 / SIZE_PER_AREA.1).clamp(min_size.into(), max_size.into())
+                as u8,
             pressure: pressure.max(MIN_PRESSURE),
         })
     }

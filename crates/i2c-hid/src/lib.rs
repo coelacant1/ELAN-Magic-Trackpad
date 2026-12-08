@@ -7,7 +7,7 @@ use embedded_hal_async::delay::DelayNs;
 use embedded_hal_async::digital::Wait;
 use embedded_hal_async::i2c::{I2c, Operation};
 
-/// Descriptor registers seen in the wild (ELAN 0x0001, Synaptics and others 0x0020).
+/// Descriptor registers that shipping touchpads use (ELAN 0x0001, Synaptics and others 0x0020).
 pub const DEFAULT_DESCRIPTOR_REGISTERS: &[u16] = &[
     0x0001, 0x0020, 0x0000, 0x0030, 0x0010, 0x0002, 0x0005, 0x0100,
 ];

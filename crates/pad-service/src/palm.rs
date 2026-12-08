@@ -49,6 +49,7 @@ impl PalmMonitor {
             return;
         }
         let mut raw = [0; 2];
+        // keep the last verdict if the read fails (the next poll retries)
         if pad.read_register(PALM_REGISTER, &mut raw).await.is_ok() {
             link.set_palm_detected(self.update(i16::from_le_bytes(raw)));
         }
