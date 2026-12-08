@@ -11,6 +11,19 @@ pub enum Strategy {
     },
 }
 
+impl Strategy {
+    /// Fixes the variant that a build feature names; detects macOS otherwise.
+    pub const fn from_features(variant_ptp: bool, variant_mac: bool) -> Self {
+        if variant_ptp {
+            Strategy::Fixed(Variant::WindowsPtp)
+        } else if variant_mac {
+            Strategy::Fixed(Variant::MacTrackpad)
+        } else {
+            Strategy::Auto { mac_trackpad: true }
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Plan {
     pub variant: Variant,

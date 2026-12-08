@@ -43,6 +43,7 @@ platform-rp2040 = { path = "platforms/rp2040" }
 portable-atomic = { version = "1", features = ["critical-section"] }
 static_cell = "2.1"
 touch = { path = "crates/touch" }
+usb-transport = { path = "crates/usb-transport" }
 usb-support = { path = "crates/usb-support" }
 
 [profile.release]

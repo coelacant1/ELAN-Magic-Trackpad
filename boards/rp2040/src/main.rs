@@ -10,25 +10,20 @@ mod console;
 mod pad;
 mod usb;
 
+use bridge_core::Outcome;
 use bridge_core::plan::{Plan, Strategy, plan};
-use bridge_core::{HostOs, Outcome, Variant};
 use embassy_executor::Spawner;
-use embassy_time::{Duration, Timer};
+use embassy_time::Duration;
 use pad_service::Link;
 use platform_rp2040::boot::Boot;
 use platform_rp2040::storage::Storage;
-use usb_support::DeviceState;
+use usb_support::{Bridge, DeviceState};
+use usb_transport::Selection;
 
-const STRATEGY: Strategy = if cfg!(feature = "variant-ptp") {
-    Strategy::Fixed(Variant::WindowsPtp)
-} else if cfg!(feature = "variant-mac") {
-    Strategy::Fixed(Variant::MacTrackpad)
-} else {
-    Strategy::Auto { mac_trackpad: true }
-};
+const STRATEGY: Strategy =
+    Strategy::from_features(cfg!(feature = "variant-ptp"), cfg!(feature = "variant-mac"));
 
 const WATCHDOG_TIMEOUT_MS: u64 = 1500;
-const HOST_SAVE_POLL_MS: u64 = 1000;
 const LOG_BAUD: u32 = 921_600;
 const LOG_LEVEL: log::LevelFilter = log::LevelFilter::Info;
 const PANIC_LOG_DRAIN_CYCLES: u32 = 10_000_000;
@@ -39,15 +34,10 @@ static DEVICE_STATE: DeviceState = DeviceState::new();
 /// Saves the detected host, so the next power-on picks its personality.
 #[embassy_executor::task]
 async fn remember_host_task(mut storage: Storage) -> ! {
-    let mut saved = storage.remembered_host();
-    loop {
-        Timer::after_millis(HOST_SAVE_POLL_MS).await;
-        let host = DEVICE_STATE.host();
-        if host != HostOs::Unknown && saved != Some(host) {
-            storage.remember_host(host);
-            saved = Some(host);
-        }
-    }
+    let saved = storage.remembered_host();
+    DEVICE_STATE
+        .watch_host(saved, |host| storage.remember_host(host))
+        .await
 }
 
 #[embassy_executor::task]
@@ -89,13 +79,26 @@ async fn main(spawner: Spawner) {
     let (touchpad, info) = match pad::bring_up(pins).await {
         Ok(found) => found,
         Err(missing) => {
-            usb::start_console(p.USB, serial, &spawner);
+            let config = usb_support::no_pad_usb_config(serial);
+            usb::start(usb::builder(p.USB, config), &spawner);
             pad::wait_for_one(missing, &mut boot).await
         }
     };
     pad::start(touchpad, info, &spawner);
 
-    let outcome = usb::run_personality(p.USB, serial, &plan, info, &spawner).await;
+    let config = usb_transport::personality_config(plan.variant, serial);
+    let bridge = Bridge {
+        link: &LINK,
+        pad: info,
+        device: &DEVICE_STATE,
+    };
+    let selection = Selection {
+        plan,
+        pairing_gesture: false,
+    };
+    let builder = usb::builder(p.USB, config);
+    let start = |builder| usb::start(builder, &spawner);
+    let outcome = usb_transport::run_personality(builder, bridge, selection, start).await;
     match outcome {
         Outcome::Reboot(request) => boot.reboot_into(request),
         Outcome::Bootloader => boot.reboot_to_bootloader(),

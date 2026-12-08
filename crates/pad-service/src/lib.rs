@@ -11,6 +11,7 @@ mod init;
 mod link;
 mod palm;
 mod pump;
+mod startup;
 
 use core::fmt;
 
@@ -18,6 +19,7 @@ pub use i2c_hid;
 pub use init::{InitError, PadInfo, discover, init};
 pub use link::Link;
 pub use pump::run;
+pub use startup::{BusState, find, init_with_retry, wait_for_pad};
 
 /// Fits the Precision Touchpad certification blob (256 bytes).
 pub const MAX_FEATURE: usize = 260;

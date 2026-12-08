@@ -1,0 +1,16 @@
+[package]
+name = "usb-transport"
+description = "A board's USB device: its buffers, its task and the personality it runs"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bridge-core.workspace = true
+embassy-futures.workspace = true
+embassy-usb.workspace = true
+log.workspace = true
+personality-magic-trackpad.workspace = true
+personality-ptp.workspace = true
+static_cell.workspace = true
+usb-support.workspace = true

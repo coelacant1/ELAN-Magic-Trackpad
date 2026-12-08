@@ -5,8 +5,10 @@ use core::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 use bridge_core::HostOs;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::signal::Signal;
-use embassy_time::Instant;
+use embassy_time::{Instant, Timer};
 use embassy_usb::Handler;
+
+const HOST_SAVE_POLL_MS: u64 = 1000;
 
 pub struct DeviceState {
     configured: AtomicBool,
@@ -63,6 +65,18 @@ impl DeviceState {
 
     pub fn host(&self) -> HostOs {
         HostOs::try_from(self.host.load(Ordering::Relaxed)).unwrap_or_default()
+    }
+
+    /// Calls `save` whenever the identified host differs from the saved one.
+    pub async fn watch_host(&self, mut saved: Option<HostOs>, mut save: impl FnMut(HostOs)) -> ! {
+        loop {
+            Timer::after_millis(HOST_SAVE_POLL_MS).await;
+            let host = self.host();
+            if host != HostOs::Unknown && saved != Some(host) {
+                save(host);
+                saved = Some(host);
+            }
+        }
     }
 
     /// Asks the USB task to wake a suspended host that allows it.

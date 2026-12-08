@@ -56,6 +56,7 @@ The log goes to a USB serial port and to GP4 (UART, 921600 baud).
 | `crates/line-logger` | Log backend shared by the platforms |
 | `crates/pad-service` | Pad setup, feature report cache, input report pump, diagnostic console |
 | `crates/usb-support` | USB device state, mouse and keyboard reports, serial log and console |
+| `crates/usb-transport` | USB device setup and the personality a board runs |
 | `crates/personality-ptp` | Precision Touchpad personality: report passthrough, gesture mouse |
 | `crates/personality-magic-trackpad` | Magic Trackpad 2 personality: encoder, feature reports |
 | `platforms/rp2040` | RP2040 boot requests, logging, flash storage, pin checks, picotool reset |

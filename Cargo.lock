@@ -1265,19 +1265,16 @@ dependencies = [
  "cortex-m",
  "cortex-m-rt",
  "embassy-executor",
- "embassy-futures",
  "embassy-rp",
  "embassy-sync",
  "embassy-time",
  "embassy-usb",
  "log",
  "pad-service",
- "personality-magic-trackpad",
- "personality-ptp",
  "platform-rp2040",
  "static_cell",
- "touch",
  "usb-support",
+ "usb-transport",
 ]
 
 [[package]]
@@ -1638,6 +1635,20 @@ dependencies = [
  "heapless",
  "log",
  "pad-service",
+]
+
+[[package]]
+name = "usb-transport"
+version = "0.0.0"
+dependencies = [
+ "bridge-core",
+ "embassy-futures",
+ "embassy-usb",
+ "log",
+ "personality-magic-trackpad",
+ "personality-ptp",
+ "static_cell",
+ "usb-support",
 ]
 
 [[package]]

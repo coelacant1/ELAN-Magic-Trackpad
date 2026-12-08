@@ -11,10 +11,11 @@ use hid_descriptor::PtpLayout;
 use touch::synthetic::{FRAME_INTERVAL_MS, Gesture};
 
 use crate::config::{ConfigReport, ConfigWrites, Features};
-use crate::{PadCommand, PadInfo, RawReport, log_hex};
+use crate::{PadCommand, PadInfo, RawReport, diag, log_hex};
 
 const REPORT_QUEUE_LEN: usize = 16;
 const COMMAND_QUEUE_LEN: usize = 8;
+const INJECT_COMMAND: &str = "inject ";
 
 pub struct Link {
     pub reports: Channel<CriticalSectionRawMutex, RawReport, REPORT_QUEUE_LEN>,
@@ -135,6 +136,40 @@ impl Link {
             delay.delay_ms(FRAME_INTERVAL_MS).await;
         }
         log::info!("inject: done");
+    }
+
+    /// Runs `inject` or a diagnostic command typed on the console.
+    ///
+    /// Logs the help, with `board_help` after it, for any other line. `pad` is the pad once
+    /// it is initialized; `inject <fingers> [hold|swipe] [ms]` sends synthetic touches.
+    pub async fn console_line(
+        &self,
+        pad: Option<&PadInfo>,
+        line: &str,
+        delay: &mut impl DelayNs,
+        board_help: &str,
+    ) {
+        if let Some(args) = line.trim().strip_prefix(INJECT_COMMAND) {
+            let Some(pad) = pad else {
+                return log::warn!("inject: no touchpad yet");
+            };
+            match Gesture::parse(args, touch::MAX_FINGERS) {
+                Some(gesture) => self.inject(pad, &gesture, delay).await,
+                None => log::warn!(
+                    "inject: expected <fingers 1-{}> [hold|swipe] [ms]",
+                    touch::MAX_FINGERS
+                ),
+            }
+            return;
+        }
+        match diag::parse(line) {
+            Some(command) if pad.is_some() => self.commands.send(PadCommand::Diag(command)).await,
+            Some(_) => log::warn!("no touchpad connected yet"),
+            None => log::info!(
+                "{} | {INJECT_COMMAND}<fingers> [hold|swipe] [ms]{board_help}",
+                diag::HELP
+            ),
+        }
     }
 
     /// Queues one of the pad's input reports, after logging it if the raw dump is on.
