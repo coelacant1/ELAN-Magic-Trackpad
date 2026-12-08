@@ -61,6 +61,7 @@ The log goes to a USB serial port and to GP4 (UART, 921600 baud).
 | `crates/personality-magic-trackpad` | Magic Trackpad 2 personality: encoder, feature reports |
 | `platforms/rp2040` | RP2040 boot requests, logging, flash storage, pin checks, picotool reset |
 | `boards/rp2040` | Raspberry Pi Pico firmware |
+| `platforms/nrf52840` | nRF52840 boot requests, logging, flash storage, pin checks, I2C fixes |
 | `scripts` | Build and flash commands |
 | `crates/fixtures` | Captures from the touchpad, shared by the tests |
 | `crates/i2c-mock` | Scripted HID over I2C device with a virtual clock, for the tests |

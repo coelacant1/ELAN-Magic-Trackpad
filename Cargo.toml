@@ -16,6 +16,7 @@ cortex-m-rt = "0.7"
 critical-section = "1"
 embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread"] }
 embassy-futures = "0.1"
+embassy-nrf = { version = "0.11", features = ["gpiote", "nrf52840", "time-driver-rtc1"] }
 embassy-rp = { version = "0.10", features = [
     "critical-section-impl",
     "rom-func-cache",
@@ -27,6 +28,7 @@ embassy-time = "0.5"
 embassy-usb = { version = "0.6", features = ["max-interface-count-8", "max-handler-count-8"] }
 embedded-hal = "1.0"
 embedded-hal-async = "1.0"
+embedded-storage = "0.3"
 fixtures = { path = "crates/fixtures" }
 gestures = { path = "crates/gestures" }
 heapless = "0.9"
@@ -39,6 +41,7 @@ log = "0.4"
 pad-service = { path = "crates/pad-service" }
 personality-magic-trackpad = { path = "crates/personality-magic-trackpad" }
 personality-ptp = { path = "crates/personality-ptp" }
+platform-nrf52840 = { path = "platforms/nrf52840" }
 platform-rp2040 = { path = "platforms/rp2040" }
 portable-atomic = { version = "1", features = ["critical-section"] }
 static_cell = "2.1"
