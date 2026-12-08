@@ -8,8 +8,14 @@ pub mod mousekb;
 pub mod plan;
 pub mod storage;
 
-/// Lists (vendor, product) of the two personalities and the console-only device.
-pub const BRIDGE_USB_IDS: [(u16, u16); 3] = [(0x1209, 0x0001), (0x1209, 0x0002), (0x05AC, 0x0265)];
+/// Vendor and product of the Precision Touchpad (a pid.codes test product).
+pub const PTP_USB_ID: (u16, u16) = (0x1209, 0x0001);
+/// Differs from the personalities' IDs (hosts cache the interface layout).
+pub const CONSOLE_USB_ID: (u16, u16) = (0x1209, 0x0002);
+/// Apple's vendor ID and the Magic Trackpad 2 product ID.
+pub const MAGIC_TRACKPAD_USB_ID: (u16, u16) = (0x05AC, 0x0265);
+/// Every ID the bridge enumerates with.
+pub const BRIDGE_USB_IDS: [(u16, u16); 3] = [PTP_USB_ID, CONSOLE_USB_ID, MAGIC_TRACKPAD_USB_ID];
 
 /// The USB device the bridge presents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

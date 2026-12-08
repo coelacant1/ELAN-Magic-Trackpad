@@ -29,6 +29,7 @@ mod report;
 mod requests;
 mod shape;
 
+use bridge_core::MAGIC_TRACKPAD_USB_ID;
 use usb_support::usb_config as base_usb_config;
 
 pub use descriptors::{
@@ -41,8 +42,6 @@ pub use personality::{MagicTrackpad, Resources, surface};
 pub use report::{MAX_REPORT_LEN, Report};
 pub use requests::{Handshake, Requests};
 
-const APPLE_VENDOR_ID: u16 = 0x05AC;
-const MAGIC_TRACKPAD_2_PRODUCT_ID: u16 = 0x0265;
 const MANUFACTURER: &str = "Apple Inc.";
 const PRODUCT: &str = "Magic Trackpad 2";
 const DEVICE_RELEASE_BCD: u16 = 0x0855;
@@ -65,7 +64,7 @@ impl Default for Options {
 }
 
 pub fn usb_config(serial: &'static str) -> embassy_usb::Config<'static> {
-    let mut config = base_usb_config(APPLE_VENDOR_ID, MAGIC_TRACKPAD_2_PRODUCT_ID, serial);
+    let mut config = base_usb_config(MAGIC_TRACKPAD_USB_ID, serial);
     config.manufacturer = Some(MANUFACTURER);
     config.product = Some(PRODUCT);
     config.device_release = DEVICE_RELEASE_BCD;

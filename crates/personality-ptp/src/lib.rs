@@ -18,12 +18,12 @@ mod personality;
 mod requests;
 
 use bridge_core::HostOs;
-use usb_support::{MANUFACTURER, PID_CODES_VENDOR_ID};
+use bridge_core::PTP_USB_ID;
+use usb_support::MANUFACTURER;
 
 pub use personality::{PtpPersonality, Resources};
 pub use requests::{Observations, Requests};
 
-const PRODUCT_ID: u16 = 0x0001;
 const PRODUCT: &str = "XPS Precision Touchpad";
 const DEVICE_RELEASE_BCD: u16 = 0x0200;
 
@@ -37,7 +37,7 @@ pub struct Options {
 }
 
 pub fn usb_config(serial: &'static str) -> embassy_usb::Config<'static> {
-    let mut config = usb_support::usb_config(PID_CODES_VENDOR_ID, PRODUCT_ID, serial);
+    let mut config = usb_support::usb_config(PTP_USB_ID, serial);
     config.manufacturer = Some(MANUFACTURER);
     config.product = Some(PRODUCT);
     config.device_release = DEVICE_RELEASE_BCD;

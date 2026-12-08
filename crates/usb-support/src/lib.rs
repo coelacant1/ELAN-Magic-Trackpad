@@ -6,17 +6,14 @@ mod device_state;
 mod mouse_keyboard;
 pub mod usb_log;
 
+use bridge_core::CONSOLE_USB_ID;
 use embassy_usb::class::hid::{self, RequestHandler};
 use pad_service::{Link, PadInfo};
 
 pub use device_state::{DeviceState, DeviceStateHandler};
 pub use mouse_keyboard::{MouseKeyboard, MouseKeyboardSink, UsbSink, mouse_keyboard_sink};
 
-/// The pid.codes vendor ID; its products 0x0001 to 0x000F are for testing.
-pub const PID_CODES_VENDOR_ID: u16 = 0x1209;
 pub const MANUFACTURER: &str = "DellTrackpad DIY";
-/// Differs from the personalities' IDs (hosts cache the interface layout).
-const CONSOLE_PRODUCT_ID: u16 = 0x0002;
 const NO_PAD_PRODUCT: &str = "DellTrackpad (no touchpad)";
 const MAX_POWER_MA: u16 = 100;
 const CONTROL_PACKET_LEN: u8 = 64;
@@ -32,8 +29,7 @@ pub struct Bridge<'d> {
 
 /// Starts a configuration with the power and packet size every variant uses.
 pub fn usb_config(
-    vendor_id: u16,
-    product_id: u16,
+    (vendor_id, product_id): (u16, u16),
     serial: &'static str,
 ) -> embassy_usb::Config<'static> {
     let mut config = embassy_usb::Config::new(vendor_id, product_id);
@@ -48,7 +44,7 @@ pub fn console_usb_config(
     serial: &'static str,
     product: &'static str,
 ) -> embassy_usb::Config<'static> {
-    let mut config = usb_config(PID_CODES_VENDOR_ID, CONSOLE_PRODUCT_ID, serial);
+    let mut config = usb_config(CONSOLE_USB_ID, serial);
     config.manufacturer = Some(MANUFACTURER);
     config.product = Some(product);
     config
