@@ -24,14 +24,13 @@ The XIAO also runs without them, on its internal pull-ups, over short wires.
 
 ## Build
 
-Install [rustup](https://rustup.rs). It reads the pinned toolchain and targets from
-`rust-toolchain.toml`. Then build, lint and test everything, firmware included:
+Install [rustup](https://rustup.rs) and libclang (it generates the Bluetooth radio library's
+bindings). rustup reads the pinned toolchain and targets from `rust-toolchain.toml`. Then build,
+lint and test everything, firmware included:
 
 ```
 scripts/build.sh
 ```
-
-The Bluetooth build also needs libclang, which generates the radio library's bindings.
 
 ## Flash the Pico
 
@@ -61,10 +60,10 @@ fingers for 3 s also starts the bootloader.
 
 ## Use
 
-The firmware starts as a Precision Touchpad and switches to the Magic Trackpad when it detects
-macOS. The `variant-ptp` and `variant-mac` features of a board fix one personality.
-The log goes to a USB serial port and to a UART pin at 921600 baud: GP4 on the Pico, D6 on the
-XIAO.
+The firmware starts as a Precision Touchpad, switches to the Magic Trackpad when it detects
+macOS and remembers that. The `variant-ptp` feature of a board keeps the Precision Touchpad;
+`variant-mac` starts as the Magic Trackpad (over USB it switches back if no Mac sets it up).
+The log goes to a USB serial port and to a 921600 baud UART: GP4 on the Pico, D6 on the XIAO.
 
 ## Bluetooth
 
