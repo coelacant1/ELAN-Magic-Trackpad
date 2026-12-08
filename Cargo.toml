@@ -34,6 +34,7 @@ hid-descriptor = { path = "crates/hid-descriptor" }
 i2c-hid = { path = "crates/i2c-hid" }
 i2c-mock = { path = "crates/i2c-mock" }
 libm = "0.2"
+line-logger = { path = "crates/line-logger" }
 log = "0.4"
 pad-service = { path = "crates/pad-service" }
 personality-magic-trackpad = { path = "crates/personality-magic-trackpad" }

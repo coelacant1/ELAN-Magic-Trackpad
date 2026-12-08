@@ -52,7 +52,8 @@ The log goes to a USB serial port and to GP4 (UART, 921600 baud).
 | `crates/i2c-hid` | HID over I2C host driver (`embedded-hal-async`) |
 | `crates/touch` | Touch frames in mm, hybrid report assembly, ELAN pressure and size, palm guard |
 | `crates/gestures` | Gesture engine: touch frames to mouse reports and shortcuts |
-| `crates/bridge-core` | Variants, host types, boot planning, key mapping |
+| `crates/bridge-core` | Variants, host types, boot planning, key mapping, flash records |
+| `crates/line-logger` | Log backend shared by the platforms |
 | `crates/pad-service` | Pad setup, feature report cache, input report pump, diagnostic console |
 | `crates/usb-support` | USB device state, mouse and keyboard reports, serial log and console |
 | `crates/personality-ptp` | Precision Touchpad personality: report passthrough, gesture mouse |

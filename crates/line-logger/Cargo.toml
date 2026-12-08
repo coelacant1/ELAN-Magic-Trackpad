@@ -1,0 +1,18 @@
+[package]
+name = "line-logger"
+description = "The log backend of the platforms: timestamped lines, CR LF ends, a second consumer"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+embassy-sync.workspace = true
+embassy-time.workspace = true
+heapless.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+# implement the critical section that the tap's mutex needs
+critical-section = { workspace = true, features = ["std"] }
+# supply the time driver that the timestamps read
+embassy-time = { workspace = true, features = ["mock-driver"] }

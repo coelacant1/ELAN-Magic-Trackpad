@@ -6,6 +6,7 @@ pub mod boot;
 pub mod keys;
 pub mod mousekb;
 pub mod plan;
+pub mod storage;
 
 /// The USB device the bridge presents.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

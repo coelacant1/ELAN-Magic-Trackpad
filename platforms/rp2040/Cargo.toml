@@ -11,7 +11,7 @@ embassy-rp = { workspace = true, features = ["unstable-pac"] }
 embassy-sync.workspace = true
 embassy-time.workspace = true
 embassy-usb.workspace = true
-heapless.workspace = true
+line-logger.workspace = true
 log.workspace = true
 # provide the atomic read-modify-write operations the Cortex-M0+ lacks
 portable-atomic.workspace = true
