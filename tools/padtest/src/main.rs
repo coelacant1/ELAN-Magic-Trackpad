@@ -10,7 +10,9 @@ mod macos;
 mod model;
 mod recorder;
 mod report;
+mod selftest;
 mod serial;
+mod shield;
 mod snapshot;
 mod tui;
 mod ui;
@@ -35,6 +37,7 @@ fn main() -> ExitCode {
         }
         Ok(Command::List) => snapshot::list(),
         Ok(Command::Console(options)) => console::run(options),
+        Ok(Command::Selftest(options)) => selftest::run(options),
         Ok(Command::Session(session)) => watch(session),
         Err(error) => {
             eprintln!("{error}\n\n{}", cli::USAGE);

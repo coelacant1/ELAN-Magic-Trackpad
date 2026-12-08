@@ -2,11 +2,14 @@
 
 use std::time::Duration;
 
+use crate::selftest::Transport;
+
 pub const USAGE: &str = "\
 padtest - end-to-end test of the touchpad bridge
 
 usage: padtest [--port <serial port>] [--snapshot <secs>] [--record] [--list]
        padtest console [--port <serial port>] [--listen <secs>] [<command>...]
+       padtest selftest [--port <serial port>] [--repeat <n>] [usb] [bluetooth]
 
   --port <name>      bridge console port (default: the bridge's USB serial port)
   --snapshot <secs>  run headless for <secs> seconds and print a plain-text summary
@@ -21,6 +24,13 @@ console: send firmware console commands and print the replies, e.g.
             t <reg> | tsweep [a] [b] | watch <secs> [reg..] | power on|off |
             latency normal|high | inject <fingers> [hold|swipe] [ms]
 
+selftest: switches the bridge to each transport (default: usb, then bluetooth) and injects
+  synthetic touches (firmware `inject`), checking what macOS decodes: 1-5 fingers held, a
+  one-finger swipe, and over Bluetooth a dropped link reconnecting. Keep hands off the pad
+  while it runs; Bluetooth needs the Bluetooth firmware and a bonded Mac. The cursor is held
+  still; with Accessibility permission for the terminal, clicks, scrolls and gestures are
+  swallowed too. --repeat runs the whole sequence n times (at most 100).
+
 TUI keys: q / Ctrl-C quit, r reset stats + checklist, p pause, m rescan macOS devices,
           l start/stop recording to padtest-logs/session-*.jsonl,
           1-9 drop a labeled marker (legend on screen), 0 / space numbered marker";
@@ -28,6 +38,7 @@ TUI keys: q / Ctrl-C quit, r reset stats + checklist, p pause, m rescan macOS de
 const DEFAULT_LISTEN: Duration = Duration::from_secs(3);
 /// Bounds every duration given on the command line to one day.
 const MAX_SECONDS: f64 = 86_400.0;
+const MAX_REPEAT: u32 = 100;
 const SLEEP_PREFIX: &str = "sleep ";
 
 #[derive(Debug, PartialEq)]
@@ -36,6 +47,7 @@ pub enum Command {
     List,
     Session(Session),
     Console(ConsoleOptions),
+    Selftest(SelftestOptions),
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -59,9 +71,17 @@ pub struct ConsoleOptions {
     pub steps: Vec<Step>,
 }
 
+#[derive(Debug, PartialEq)]
+pub struct SelftestOptions {
+    pub port: Option<String>,
+    pub repeat: u32,
+    pub transports: Vec<Transport>,
+}
+
 pub fn parse(args: &[String]) -> Result<Command, String> {
     match args.first().map(String::as_str) {
         Some("console") => console(&args[1..]),
+        Some("selftest") => selftest(&args[1..]),
         _ => session(args),
     }
 }
@@ -139,6 +159,33 @@ fn console(args: &[String]) -> Result<Command, String> {
     Ok(Command::Console(options))
 }
 
+fn selftest(args: &[String]) -> Result<Command, String> {
+    let mut options = SelftestOptions {
+        port: None,
+        repeat: 1,
+        transports: Vec::new(),
+    };
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        match arg.as_str() {
+            "--port" | "-p" => options.port = Some(port_value(&mut rest)?),
+            "--repeat" => {
+                let count = rest.next().and_then(|value| value.parse().ok());
+                let count = count.filter(|n| (1..=MAX_REPEAT).contains(n));
+                options.repeat = count.ok_or("--repeat needs a count from 1 to 100")?;
+            }
+            "usb" => options.transports.push(Transport::Usb),
+            "bluetooth" => options.transports.push(Transport::Bluetooth),
+            "-h" | "--help" => return Ok(Command::Help),
+            other => return Err(format!("selftest: unknown argument {other}")),
+        }
+    }
+    if options.transports.is_empty() {
+        options.transports = vec![Transport::Usb, Transport::Bluetooth];
+    }
+    Ok(Command::Selftest(options))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -164,9 +211,21 @@ mod tests {
     #[test]
     fn options_never_reach_the_firmware_or_the_port_search() {
         assert_eq!(parsed("console --help"), Ok(Command::Help));
+        assert_eq!(parsed("selftest --help"), Ok(Command::Help));
         assert!(parsed("console --lisen 3").is_err());
-        for line in ["--port", "console --port"] {
+        for line in ["--port", "console --port", "selftest --port"] {
             assert!(parsed(line).is_err(), "{line}");
         }
+    }
+
+    #[test]
+    fn selftest_defaults_to_both_transports() {
+        let Ok(Command::Selftest(options)) = parsed("selftest --repeat 2") else {
+            panic!("not a selftest");
+        };
+        assert_eq!(options.repeat, 2);
+        assert_eq!(options.transports, [Transport::Usb, Transport::Bluetooth]);
+        assert!(parsed("selftest --repeat 0").is_err());
+        assert!(parsed("selftest --repeat 101").is_err());
     }
 }
