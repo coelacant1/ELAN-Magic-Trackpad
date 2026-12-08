@@ -9,7 +9,7 @@
 //! bits.
 
 use heapless::Vec;
-use hid_descriptor::{Field, FingerFields, MAX_FINGERS, PtpLayout, ReportKind};
+use hid_descriptor::{Field, FingerFields, MAX_FINGERS, PtpLayout, ReportKind, set_if_present};
 use pad_service::RawReport;
 
 /// Advances the scan time by 10 ms.
@@ -190,21 +190,15 @@ impl ContactTracker {
         let mut report = self.blank.clone();
         let data = &mut report[self.id_len..];
         for (slot, contact) in self.slots.iter().zip(contacts) {
-            set(slot.confidence, data, 1);
+            set_if_present(slot.confidence, data, 1);
             slot.tip.set(data, 0);
             slot.contact_id.set(data, contact.id);
-            set(slot.x, data, contact.x);
-            set(slot.y, data, contact.y);
+            set_if_present(slot.x, data, contact.x);
+            set_if_present(slot.y, data, contact.y);
         }
-        set(self.contact_count, data, contact_count as i32);
-        set(self.scan_time, data, self.lift_scan_time());
+        set_if_present(self.contact_count, data, contact_count as i32);
+        set_if_present(self.scan_time, data, self.lift_scan_time());
         report
-    }
-}
-
-fn set(field: Option<Field>, data: &mut [u8], value: i32) {
-    if let Some(field) = field {
-        field.set(data, value);
     }
 }
 
@@ -237,7 +231,7 @@ mod tests {
         report.resize(len, 0).unwrap();
         report[0] = TOUCH_REPORT;
         for (field, value) in fields {
-            set(field, &mut report[1..], value);
+            set_if_present(field, &mut report[1..], value);
         }
         report
     }
@@ -271,7 +265,7 @@ mod tests {
         layout.scan_time = scan_time;
         let mut tracker = ContactTracker::new(&layout).unwrap();
         let mut down = report(&layout, 0, true, 1);
-        set(scan_time, &mut down[1..], i32::MAX);
+        set_if_present(scan_time, &mut down[1..], i32::MAX);
         tracker.observe(&down);
         let lifts = tracker.lifts();
         let expected = i32::MAX.wrapping_add(LIFT_SCAN_TIME_STEP) & SCAN_TIME_MASK;

@@ -58,6 +58,16 @@ impl DeviceState {
         self.suspend_count.load(Ordering::Relaxed)
     }
 
+    /// Returns true once per resume; `seen` holds the caller's suspend count.
+    pub fn take_resume(&self, seen: &mut u32) -> bool {
+        let count = self.suspend_count();
+        let is_resumed = !self.is_suspended() && count != *seen;
+        if is_resumed {
+            *seen = count;
+        }
+        is_resumed
+    }
+
     /// Records the host type once a personality has identified it.
     pub fn set_host(&self, host: HostOs) {
         self.host.store(host.into(), Ordering::Relaxed);
@@ -125,8 +135,8 @@ impl Default for DeviceState {
     }
 }
 
-/// Wraps to 32 bits, which is enough to subtract two times.
-fn now_ms() -> u32 {
+/// Returns the uptime, wrapped to 32 bits (enough to subtract two times).
+pub fn now_ms() -> u32 {
     Instant::now().as_millis() as u32
 }
 

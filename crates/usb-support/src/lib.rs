@@ -10,7 +10,7 @@ use bridge_core::CONSOLE_USB_ID;
 use embassy_usb::class::hid::{self, RequestHandler};
 use pad_service::{Link, PadInfo};
 
-pub use device_state::{DeviceState, DeviceStateHandler};
+pub use device_state::{DeviceState, DeviceStateHandler, now_ms};
 pub use mouse_keyboard::{MouseKeyboard, MouseKeyboardSink, UsbSink, mouse_keyboard_sink};
 
 pub const MANUFACTURER: &str = "DellTrackpad DIY";

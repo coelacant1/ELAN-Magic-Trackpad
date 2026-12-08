@@ -6,7 +6,7 @@
 
 use core::fmt;
 
-use hid_descriptor::{Field, PtpLayout, ReportKind};
+use hid_descriptor::{Field, PtpLayout, ReportKind, set_if_present};
 
 use crate::Extras;
 use crate::assembler::SIZE_NOT_MEASURED;
@@ -89,18 +89,18 @@ impl Gesture {
             report[0] = id;
             let data = &mut report[1..];
             let scan_time = n.wrapping_mul(SCAN_TIME_PER_FRAME);
-            set(layout.scan_time, data, scan_time.into());
+            set_if_present(layout.scan_time, data, scan_time.into());
             let count = if first == 0 { contacts } else { 0 };
-            set(layout.contact_count, data, count as i32);
+            set_if_present(layout.contact_count, data, count as i32);
             for (contact, finger) in (first..contacts).zip(&layout.fingers) {
                 let (x, y) = self.position(contact, n);
-                set(finger.tip, data, is_touching.into());
-                set(finger.confidence, data, 1);
-                set(finger.contact_id, data, contact as i32);
+                set_if_present(finger.tip, data, is_touching.into());
+                set_if_present(finger.confidence, data, 1);
+                set_if_present(finger.contact_id, data, contact as i32);
                 set_fraction(finger.x, data, x);
                 set_fraction(finger.y, data, y);
             }
-            set(extras.size, data, SIZE_NOT_MEASURED.into());
+            set_if_present(extras.size, data, SIZE_NOT_MEASURED.into());
             out(report);
         }
     }
@@ -127,12 +127,6 @@ impl fmt::Display for Gesture {
             frames,
         } = self;
         write!(f, "{fingers} finger(s), {motion:?}, {frames} frames")
-    }
-}
-
-fn set(field: Option<Field>, data: &mut [u8], value: i32) {
-    if let Some(field) = field {
-        field.set(data, value);
     }
 }
 

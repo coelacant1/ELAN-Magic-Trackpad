@@ -177,11 +177,7 @@ impl<'d, P: ReportSink, M: ReportSink> PtpPersonality<'d, P, M> {
     /// Lifts the host's contacts after a resume or a lost report.
     async fn send_pending_lifts(&mut self) {
         let device = self.bridge.device;
-        let suspend_count = device.suspend_count();
-        let is_resumed = !device.is_suspended() && suspend_count != self.suspend_count;
-        if is_resumed {
-            self.suspend_count = suspend_count;
-        }
+        let is_resumed = device.take_resume(&mut self.suspend_count);
         self.lifts_pending |= is_resumed || self.bridge.link.take_dropped();
         if self.lifts_pending && !device.is_suspended() {
             self.lifts_pending = self.passthrough && !self.send_lifts().await;

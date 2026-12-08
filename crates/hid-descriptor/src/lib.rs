@@ -5,7 +5,7 @@
 mod field;
 mod parser;
 
-pub use field::{Field, ReportKind, Unit};
+pub use field::{Field, ReportKind, Unit, set_if_present};
 pub use parser::{Error, parse};
 
 const fn usage(page: u16, id: u16) -> u32 {

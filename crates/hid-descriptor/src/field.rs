@@ -95,3 +95,10 @@ impl Field {
         u32::from(self.bits.min(MAX_BITS))
     }
 }
+
+/// Writes `value` to a field the layout may lack.
+pub fn set_if_present(field: Option<Field>, data_after_report_id: &mut [u8], value: i32) {
+    if let Some(field) = field {
+        field.set(data_after_report_id, value);
+    }
+}

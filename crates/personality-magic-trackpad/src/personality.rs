@@ -14,7 +14,7 @@ use embassy_usb::driver::Driver;
 use gestures::{CornerHold, EscapeHatch};
 use pad_service::{PadInfo, RawReport};
 use touch::{Frame, FrameAssembler, PalmGuard};
-use usb_support::{Bridge, UsbSink, hid_config};
+use usb_support::{Bridge, UsbSink, hid_config, now_ms};
 
 use crate::descriptors::{
     ACTUATOR_REPORT_DESCRIPTOR, DEVICE_MANAGEMENT_REPORT_DESCRIPTOR, MULTITOUCH_REPORT_DESCRIPTOR,
@@ -160,10 +160,6 @@ fn size_mm(assembler: Option<&FrameAssembler>) -> (f32, f32) {
     })
 }
 
-fn now_ms() -> u32 {
-    Instant::now().as_millis() as u32
-}
-
 impl<'d, S: ReportSink> MagicTrackpad<'d, S> {
     /// `handshake` must be the one the transport's [`Requests`] record into.
     pub fn new(
@@ -212,11 +208,7 @@ impl<'d, S: ReportSink> MagicTrackpad<'d, S> {
     /// Notes a resume or a lost pad report; forgets a previous host.
     fn follow_host(&mut self) {
         let device = self.bridge.device;
-        let suspend_count = device.suspend_count();
-        let is_resumed = !device.is_suspended() && suspend_count != self.suspend_count;
-        if is_resumed {
-            self.suspend_count = suspend_count;
-        }
+        let is_resumed = device.take_resume(&mut self.suspend_count);
         self.lifts_pending |= is_resumed || self.bridge.link.take_dropped();
         let session = device.host_session();
         if session != self.session {
