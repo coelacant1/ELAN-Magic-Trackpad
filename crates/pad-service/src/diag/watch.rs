@@ -8,6 +8,7 @@ use embedded_hal_async::i2c::I2c;
 use i2c_hid::Input;
 
 use super::{Console, MAX_WATCH_REGISTERS};
+use crate::pump::restore_config;
 
 const TICK_MS: u32 = 50;
 const TICKS_PER_S: u32 = 1000 / TICK_MS;
@@ -108,10 +109,18 @@ impl<I: I2c, P: Wait, D: DelayNs> Console<'_, I, P, D> {
             return;
         }
         let buf = &mut self.buf[..INPUT_READ_LEN];
-        if let Ok(Input::Report(report)) = self.pad.read_input(buf).await {
-            // drop a report too long to queue (the buffer admits none)
-            let _ = self.link.forward(report);
-            touch.update(report);
+        match self.pad.read_input(buf).await {
+            Ok(Input::Report(report)) => {
+                // drop a report too long to queue (the buffer admits none)
+                let _ = self.link.forward(report);
+                touch.update(report);
+            }
+            Ok(Input::Reset) => {
+                log::warn!("pad: device reset itself, restoring configuration");
+                restore_config(self.pad, self.link).await;
+            }
+            // skip a failed read (the pump counts errors after the watch)
+            Ok(Input::Empty) | Err(_) => {}
         }
     }
 }

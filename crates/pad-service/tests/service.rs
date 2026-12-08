@@ -328,3 +328,18 @@ fn repeated_errors_trigger_reinit() {
     assert_eq!(count(&state, &Event::SetPower(true)), 1);
     assert_eq!(link.reports.try_receive().unwrap()[1], 7);
 }
+
+#[test]
+fn reset_during_a_watch_restores_configuration() {
+    let (state, pad, link) = ready(MAX_INPUT_LEN);
+    drive(pad, &link, async {
+        let watch = pad_service::diag::parse("watch 1").unwrap();
+        link.commands.send(PadCommand::Diag(watch)).await;
+        let mid_watch_us = state.borrow().now_us + 200_000;
+        until(|| state.borrow().now_us >= mid_watch_us).await;
+        let unprompted_reset = vec![0, 0];
+        state.borrow_mut().inputs.push_back(unprompted_reset);
+        until(|| !set_reports(&state).is_empty()).await;
+    });
+    assert_eq!(set_reports(&state)[0], (INPUT_MODE, vec![3, 0]));
+}
