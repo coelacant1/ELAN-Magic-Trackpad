@@ -356,9 +356,21 @@ dependencies = [
 name = "personality-magic-trackpad"
 version = "0.0.0"
 dependencies = [
+ "bridge-core",
+ "critical-section",
+ "embassy-futures",
+ "embassy-time",
+ "embassy-usb",
+ "fixtures",
+ "gestures",
  "heapless",
+ "hid-descriptor",
+ "i2c-mock",
  "libm",
+ "log",
+ "pad-service",
  "touch",
+ "usb-support",
 ]
 
 [[package]]
