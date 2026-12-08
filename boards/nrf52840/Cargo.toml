@@ -19,19 +19,37 @@ variant-ptp = []
 variant-mac = []
 # mask all interrupts in critical sections (for builds without a radio)
 single-core-critical-section = ["cortex-m/critical-section-single-core"]
+# Bluetooth LE; build with --no-default-features (MPSL brings a critical section)
+ble = [
+    "dep:ble-hid",
+    "dep:embassy-futures",
+    "dep:nrf-mpsl",
+    "dep:nrf-sdc",
+    "dep:personality-magic-trackpad",
+    "dep:personality-ptp",
+    "dep:trouble-host",
+    "platform-nrf52840/ble",
+]
 
 [dependencies]
+ble-hid = { workspace = true, optional = true }
 bridge-core.workspace = true
 cortex-m.workspace = true
 cortex-m-rt.workspace = true
 embassy-executor.workspace = true
+embassy-futures = { workspace = true, optional = true }
 embassy-nrf.workspace = true
 embassy-sync.workspace = true
 embassy-time.workspace = true
 embassy-usb.workspace = true
 log.workspace = true
+nrf-mpsl = { workspace = true, optional = true }
+nrf-sdc = { workspace = true, optional = true }
 pad-service.workspace = true
+personality-magic-trackpad = { workspace = true, optional = true }
+personality-ptp = { workspace = true, optional = true }
 platform-nrf52840.workspace = true
 static_cell.workspace = true
+trouble-host = { workspace = true, optional = true }
 usb-transport.workspace = true
 usb-support.workspace = true

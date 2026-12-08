@@ -2,7 +2,7 @@
 
 Firmware that makes the ELAN touchpad of a Dell XPS 15 9520/9530 a standalone USB touchpad.
 A Raspberry Pi Pico (RP2040) or a Seeed Studio XIAO nRF52840 reads the touchpad over I2C and
-presents it as a USB HID device.
+presents it as a USB HID device. The XIAO also has a build that adds Bluetooth LE.
 The device reports as an Apple Magic Trackpad 2 on macOS and as a Precision Touchpad on Windows
 and Linux.
 
@@ -31,6 +31,8 @@ Install [rustup](https://rustup.rs). It reads the pinned toolchain and targets f
 scripts/build.sh
 ```
 
+The Bluetooth build also needs libclang, which generates the radio library's bindings.
+
 ## Flash the Pico
 
 Install [picotool](https://github.com/raspberrypi/picotool). For the first flash, hold BOOTSEL
@@ -51,6 +53,8 @@ firmware onto it:
 cargo run --release -p uf2 -- flash target/thumbv7em-none-eabihf/release/nrf52840
 ```
 
+For the Bluetooth build, flash `target/ble/thumbv7em-none-eabihf/release/nrf52840` instead.
+
 The firmware replaces the SoftDevice that the XIAO ships with, so Arduino or CircuitPython
 programs that need it stop working until it is installed again. Holding the click with four
 fingers for 3 s also starts the bootloader.
@@ -61,6 +65,13 @@ The firmware starts as a Precision Touchpad and switches to the Magic Trackpad w
 macOS. The `variant-ptp` and `variant-mac` features of a board fix one personality.
 The log goes to a USB serial port and to a UART pin at 921600 baud: GP4 on the Pico, D6 on the
 XIAO.
+
+## Bluetooth
+
+The Bluetooth build uses USB when a computer configures it, and Bluetooth on a battery or a
+charger. With no bonded host it advertises as `XPS Touchpad` and its blue LED blinks. It keeps
+one bond. To pair another host, hold a finger in each corner of the pad for 5 s, or type `pair`
+on the serial console. It is a Magic Trackpad over Bluetooth if the last USB host was a Mac.
 
 ## Layout
 

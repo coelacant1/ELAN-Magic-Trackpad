@@ -40,6 +40,8 @@ i2c-mock = { path = "crates/i2c-mock" }
 libm = "0.2"
 line-logger = { path = "crates/line-logger" }
 log = "0.4"
+nrf-mpsl = { version = "0.4", features = ["critical-section-impl", "nrf52840"] }
+nrf-sdc = { version = "0.4", features = ["nrf52840", "peripheral"] }
 pad-service = { path = "crates/pad-service" }
 personality-magic-trackpad = { path = "crates/personality-magic-trackpad" }
 personality-ptp = { path = "crates/personality-ptp" }

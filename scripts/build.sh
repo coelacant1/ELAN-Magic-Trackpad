@@ -14,3 +14,8 @@ cargo clippy $firmware --locked -- -D warnings
 cargo build --release $firmware --locked
 cargo clippy -p nrf52840 $nrf -- -D warnings
 cargo build --release -p nrf52840 $nrf
+# build Bluetooth apart, so the USB image stays in place
+bluetooth="-p nrf52840 --no-default-features --features ble,usb-log"
+bluetooth_dir="${CARGO_TARGET_DIR:-target}/ble"
+cargo clippy $bluetooth $nrf --target-dir "$bluetooth_dir" -- -D warnings
+cargo build --release $bluetooth $nrf --target-dir "$bluetooth_dir"

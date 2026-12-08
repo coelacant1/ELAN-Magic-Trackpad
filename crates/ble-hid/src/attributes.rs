@@ -48,7 +48,7 @@ impl<R: Reports> Attributes<'_, R> {
         }
     }
 
-    pub fn write(&mut self, handle: u16, offset: u16, data: &[u8]) -> WriteReply {
+    pub fn write(&mut self, handle: u16, offset: usize, data: &[u8]) -> WriteReply {
         if let Some(id) = self.hid.feature_at(handle) {
             return match offset == 0 && self.reports.set_feature(id, data) {
                 true => WriteReply::Discard,
