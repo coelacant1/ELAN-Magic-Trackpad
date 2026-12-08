@@ -1,9 +1,8 @@
 //! Keeps injected touches from acting on the desktop while the selftest runs.
 //!
-//! The cursor is decoupled from pointer motion, which needs no permission. With
-//! Accessibility permission an event tap also swallows clicks, scrolls and gestures, and
-//! counts them. Dropping the shield, or `release_for_exit` from a signal handler,
-//! couples the cursor again.
+//! The cursor is decoupled from pointer motion, which needs no permission. With Accessibility
+//! permission an event tap also blocks clicks, scrolls and gestures, and counts them. Dropping
+//! the shield, or `release_for_exit` from a signal handler, couples the cursor again.
 
 #[cfg(target_os = "macos")]
 mod ffi;
@@ -40,7 +39,7 @@ fn set_cursor_held(held: bool) -> bool {
 
 fn release_cursor() {
     if !set_cursor_held(false) {
-        eprintln!("padtest: could not release the cursor; log out if it stays frozen");
+        eprintln!("padtest: could not release the cursor. If it stays frozen, log out.");
     }
 }
 
@@ -50,7 +49,7 @@ struct CursorHold;
 impl CursorHold {
     fn new() -> Option<Self> {
         let exiting = EXITING.lock().unwrap_or_else(PoisonError::into_inner);
-        // build the guard only once held (dropping one releases the cursor)
+        // build the guard only once held because dropping one releases the cursor
         if *exiting || !set_cursor_held(true) {
             return None;
         }

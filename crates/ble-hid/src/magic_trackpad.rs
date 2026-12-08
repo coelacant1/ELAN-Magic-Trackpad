@@ -1,10 +1,10 @@
 //! What a Magic Trackpad 2 declares over Bluetooth.
 //!
-//! macOS's Bluetooth HID layer cuts every report to the length the descriptor declares,
-//! unlike USB. The USB descriptor declares report 0x02 as an 8-byte mouse report, which is
-//! shorter than a multitouch report, and declares no feature report at all (the driver's
-//! setup queries came back as bare report IDs). So the padding after the mouse grows to the
-//! longest report, and a vendor collection declares each feature at its reply length.
+//! macOS's Bluetooth HID layer cuts every report to the length the descriptor declares, unlike
+//! USB. The USB descriptor declares report 0x02 as an 8-byte mouse report, which is shorter
+//! than a multitouch report. It also declares no feature report at all, so the driver's setup
+//! queries came back as bare report IDs. So the padding after the mouse grows to the longest
+//! report. A vendor collection also declares each feature at its reply length.
 
 use pad_service::MAX_FEATURE;
 use personality_magic_trackpad::{

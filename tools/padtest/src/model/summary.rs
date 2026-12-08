@@ -78,7 +78,7 @@ impl Model {
 
     pub fn summary(&self, secs: f64) -> String {
         let mut out = String::new();
-        // ignore the result (writing to a String cannot fail)
+        // ignore the result because writing to a String can't fail
         let _ = self.write_summary(&mut out, secs, Instant::now());
         out
     }

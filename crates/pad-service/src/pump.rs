@@ -54,7 +54,7 @@ impl ReadHealth {
 
 #[derive(Default)]
 struct InputLog {
-    /// Marks the report IDs seen, modulo 64.
+    /// Marks the report IDs read so far, modulo 64.
     seen_ids: u64,
     warned_oversized: bool,
 }
@@ -130,7 +130,7 @@ impl<I: I2c, P: Wait, D: DelayNs> Pump<'_, I, P, D> {
             }
             match self.wait_for_work().await {
                 Wake::Interrupt => self.read_input().await,
-                // poll on a timer too (a palm produces no reports)
+                // poll on a timer too because a palm produces no reports
                 Wake::Idle => self.palm.poll(&mut self.pad, self.link).await,
                 Wake::Command(command) => self.apply(command).await,
             }

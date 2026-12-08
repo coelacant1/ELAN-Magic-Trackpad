@@ -27,7 +27,7 @@ pub static CONSOLE: Channel<CriticalSectionRawMutex, Line, CONSOLE_QUEUE_LEN> = 
 
 /// Buffers log output for the serial port; never blocks.
 pub fn tap(bytes: &[u8]) {
-    // drop what does not fit (nothing reads the port)
+    // drop what doesn't fit because nothing reads the port
     let _ = LOG.try_write(bytes);
 }
 
@@ -85,7 +85,7 @@ struct LineReader {
 impl LineReader {
     /// Keeps printable ASCII and returns the line that CR or LF completes.
     ///
-    /// A line over the limit is dropped whole: a cut command could write other bytes.
+    /// A line over the limit is dropped whole, because a cut command could write other bytes.
     fn accept(&mut self, byte: u8) -> Option<Line> {
         match byte {
             b'\r' | b'\n' if core::mem::take(&mut self.is_overlong) => {

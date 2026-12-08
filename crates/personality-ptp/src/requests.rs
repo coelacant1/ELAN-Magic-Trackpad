@@ -74,7 +74,7 @@ impl<'d> Requests<'d> {
         *head = id;
         let len = self.link.read_feature(id, payload)?;
         if let Some(mode) = self.input_mode_in(id) {
-            // answer with the host's mode (the pad stays in touchpad mode)
+            // answer with the host's mode because the pad stays in touchpad mode
             let host_mode = self.observations.host_input_mode.load(Ordering::Relaxed);
             mode.set(&mut payload[..len], host_mode.into());
         }
@@ -96,7 +96,7 @@ impl<'d> Requests<'d> {
             return false;
         };
         let host_mode = mode.get(&report) as u8;
-        // keep the pad in touchpad mode (the gesture engine needs its contacts)
+        // keep the pad in touchpad mode because the gesture engine needs contacts
         mode.set(&mut report, INPUT_MODE_TOUCHPAD.into());
         let accepted = self.link.write_feature(id, &report);
         if accepted {

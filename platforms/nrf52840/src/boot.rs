@@ -1,14 +1,14 @@
 //! Resets, boot requests and the watchdog.
 //!
-//! A request survives a warm reset in POWER.GPREGRET2; power-on and brown-out clear it.
-//! GPREGRET is the register of the Adafruit nRF52 bootloader, which reads and clears its own
-//! magic values there and leaves GPREGRET2 alone (Adafruit_nRF52_Bootloader `src/main.c`,
-//! `check_dfu_mode`).
+//! A request survives a warm reset in POWER.GPREGRET2, but power-on and brown-out clear it.
+//! GPREGRET is the register of the Adafruit nRF52 bootloader. The bootloader reads and clears
+//! its own magic values there and leaves GPREGRET2 alone (Adafruit_nRF52_Bootloader
+//! `src/main.c`, `check_dfu_mode`).
 //!
-//! The watchdog cannot be stopped once started, and it keeps counting through a soft reset
+//! The watchdog can't be stopped once started, and it keeps counting through a soft reset
 //! (nRF52840 Product Specification, reset behavior). The bootloader reloads every enabled
-//! reload register while it waits for a firmware file. A restarted application attaches to
-//! the running watchdog, which works because every boot uses the same configuration.
+//! reload register while it waits for a firmware file. A restarted application attaches to the
+//! running watchdog, which works because every boot uses the same configuration.
 
 use bridge_core::boot::BootRequest;
 use embassy_nrf::Peri;
@@ -45,7 +45,7 @@ impl Boot {
         if reasons.dog() {
             log::warn!("boot: recovered from a watchdog reset (firmware had stopped responding)");
         }
-        // clear them (the bootloader takes a stale pin reset for the button)
+        // clear them because the bootloader takes stale pin resets as button presses
         pac::POWER.resetreas().write_value(reasons);
         let request = pac::POWER.gpregret2().read().gpregret();
         pac::POWER.gpregret2().write(|w| w.set_gpregret(NO_REQUEST));
@@ -72,9 +72,9 @@ impl Boot {
         Some(pairing)
     }
 
-    /// Starts the watchdog. [`feed_watchdog`] must then run in a task.
+    /// Starts the watchdog, after which [`feed_watchdog`] must run in a task.
     ///
-    /// It counts while the CPU sleeps, so a deadlocked executor still resets.
+    /// The watchdog counts while the CPU sleeps, so a deadlocked executor still resets.
     pub fn start_watchdog(&mut self, timeout: Duration) {
         let Some(wdt) = self.wdt.take() else { return };
         let mut config = wdt::Config::default();

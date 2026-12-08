@@ -9,7 +9,7 @@ pub(crate) const SWITCH_ON: i32 = 1;
 const LATENCY_NORMAL: i32 = 0;
 const LATENCY_HIGH: i32 = 1;
 const MAX_CACHED_FEATURES: usize = 12;
-/// Refuses longer configuration reports (the pad's are 2 bytes).
+/// Refuses longer configuration reports because the pad's are 2 bytes.
 const MAX_CONFIG_REPORT: usize = 32;
 const CONFIG_FIELDS: usize = 4;
 
@@ -91,7 +91,8 @@ impl Config {
 
     /// Sets the fields of report `id` that a reset pad loses to their initial values.
     ///
-    /// Returns false for a report with none: the latency mode's power-on value is right.
+    /// Returns false for a report with no such field, because the latency mode's
+    /// power-on value is already right.
     fn apply_initial(&self, id: u8, data: &mut [u8]) -> bool {
         let initial = [
             (self.surface_switch, SWITCH_ON),
@@ -159,7 +160,7 @@ impl Features {
         Some(self.update(self.config.latency_mode?, value))
     }
 
-    /// Restores what a new host expects: switches on, normal latency.
+    /// Restores what a new host expects, with the switches on and normal latency.
     /// Leaves the input mode as the host set it.
     pub(crate) fn host_reset_writes(&mut self) -> ConfigWrites {
         let defaults = [
@@ -171,7 +172,7 @@ impl Features {
         for (config, value) in defaults {
             let Some(config) = config else { continue };
             let (id, data) = self.update(config, value);
-            // ignore the result (holds one entry per field at most)
+            // ignore the result because there's room for an entry per field
             let _ = upsert(&mut writes, id, data);
         }
         writes
@@ -198,7 +199,7 @@ impl Features {
                 mode.field.set(&mut data, INPUT_MODE_TOUCHPAD);
             }
             self.set(id, &data);
-            // ignore the result (holds one entry per field at most)
+            // ignore the result because there's room for an entry per field
             let _ = writes.push((id, data));
         }
         writes

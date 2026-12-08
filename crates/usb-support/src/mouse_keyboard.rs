@@ -98,7 +98,7 @@ impl<S: ReportSink> MouseKeyboard<S> {
     }
 
     async fn write(&mut self, report: &[u8]) {
-        // ignore a refusal (a lost host holds no button or key)
+        // ignore a refusal because a lost host holds no button or key
         let _ = self.sink.send(report).await;
     }
 }

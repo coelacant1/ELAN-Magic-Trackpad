@@ -1,8 +1,8 @@
 //! Pad reports from the firmware's `raw` console dump, decoded by the `touch` crate.
 //!
-//! `pad-service` logs a report as `raw +<offset>: <hex bytes>` lines of up to 32 bytes.
-//! The pad's native mode sends report 0x5C, laid out as the touch report 0x04, so it is
-//! decoded as one.
+//! `pad-service` logs a report as `raw +<offset>: <hex bytes>` lines of up to 32 bytes. The
+//! pad's native mode sends report 0x5C, laid out as the touch report 0x04, so it's decoded as
+//! one.
 
 use fixtures::elan_report_descriptor;
 use hid_descriptor::{ReportKind, parse};
@@ -96,7 +96,7 @@ impl Default for Decoder {
         let touch_id = layout.touch_report_id.expect("ELAN pad has a touch report");
         let report_len = 1 + layout.report_len(ReportKind::Input, touch_id);
         let extras = Extras::detect(&layout, ELAN_VENDOR_ID);
-        // no fallback width (the descriptor states the physical size)
+        // pass no fallback width because the descriptor states the physical size
         let assembler = FrameAssembler::new(layout, extras, 0.0).expect("ELAN pad is a touchpad");
         Self {
             assembler,

@@ -166,8 +166,9 @@ impl<I: I2c, P: Wait, D: DelayNs> I2cHid<I, P, D> {
 
     /// A missing reset acknowledgement is logged, not an error.
     ///
-    /// No SET_POWER(on) follows the reset: Linux sets `I2C_HID_QUIRK_NO_WAKEUP_AFTER_RESET`
-    /// for every ELAN (0x04F3) device, and Windows doesn't send one either.
+    /// No SET_POWER(on) follows the reset, because Linux sets
+    /// `I2C_HID_QUIRK_NO_WAKEUP_AFTER_RESET` for every ELAN (0x04F3) device and Windows
+    /// doesn't send one either.
     pub async fn power_on_and_reset(&mut self) -> Result<(), Error<I::Error>> {
         self.set_power(true).await?;
         let mut scratch = [0; RESET_SCRATCH_LEN];
@@ -183,7 +184,7 @@ impl<I: I2c, P: Wait, D: DelayNs> I2cHid<I, P, D> {
         Ok(())
     }
 
-    /// Reads off stale reports (they would pass for the reset ack).
+    /// Reads off stale reports because they would pass for the reset ack.
     async fn drain_pending_reports(&mut self, scratch: &mut [u8]) {
         for _ in 0..MAX_DRAINED_REPORTS {
             let is_pending = self.wait_interrupt_us(DRAIN_POLL_US).await;
@@ -219,8 +220,8 @@ impl<I: I2c, P: Wait, D: DelayNs> I2cHid<I, P, D> {
         Ok(len)
     }
 
-    /// Returns the payload without length or report ID, empty if the device answered with
-    /// length <= 2. `buf` needs room for the payload plus 3 bytes.
+    /// Returns the payload without its length or report ID. It's empty if the device answered
+    /// with length <= 2. `buf` needs room for the payload plus 3 bytes.
     pub async fn get_report<'b>(
         &mut self,
         kind: ReportType,
@@ -262,7 +263,7 @@ impl<I: I2c, P: Wait, D: DelayNs> I2cHid<I, P, D> {
         header.extend(&self.descriptor.data_register.to_le_bytes());
         header.extend(&length.to_le_bytes());
         header.extend(&[id][..id_len]);
-        // join both writes in one transaction (no restart between them)
+        // join both writes in one transaction so no restart separates them
         let mut writes = [
             Operation::Write(header.as_slice()),
             Operation::Write(data_without_id),
@@ -300,7 +301,7 @@ impl<I: I2c, P: Wait, D: DelayNs> I2cHid<I, P, D> {
         self.delay.delay_ms(ms).await;
     }
 
-    /// Replaces the descriptor's `max_input_length` (ELAN native mode sends 39-byte reports).
+    /// Replaces `max_input_length` because ELAN native mode sends 39-byte reports.
     pub fn set_input_length(&mut self, len: Option<u16>) {
         self.input_len_override = len;
     }
@@ -350,7 +351,7 @@ async fn wait_reset_ack<I: I2c, P: Wait>(
     buf: &mut [u8],
 ) {
     loop {
-        // read on a pin error too (the length tells an ack apart)
+        // read on a pin error too because the length identifies an ack
         let _ = interrupt.wait_for_low().await;
         if i2c.read(address, buf).await.is_err() {
             continue;

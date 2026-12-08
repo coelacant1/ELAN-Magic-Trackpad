@@ -157,7 +157,7 @@ impl<R: Reports> Session<R> {
         }
     }
 
-    /// Answers a read or write; true means a write (may subscribe).
+    /// Answers a read or write; true means a write, which may subscribe.
     async fn answer(
         &mut self,
         peer: &Peer<'_>,
@@ -256,7 +256,7 @@ impl<R: Reports> Session<R> {
 async fn link_up(peer: &Peer<'_>, state: &mut State) {
     state.secured = true;
     state.encryption_deadline = None;
-    // ask for a larger MTU (without it TrouBLE truncates long reports)
+    // ask for a larger MTU because TrouBLE truncates long reports without it
     let raw = peer.connection.raw();
     if let Err(e) = GattClient::<Ble, DefaultPacketPool, 1>::new(peer.stack, raw).await {
         log::warn!("ble: MTU exchange failed: {:?}", e);

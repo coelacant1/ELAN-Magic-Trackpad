@@ -1,4 +1,4 @@
-//! The Precision Touchpad personality: the pad's own HID interface and a gesture mouse.
+//! The Precision Touchpad personality, with the pad's own HID interface and a gesture mouse.
 //!
 //! - Interface 0 carries the pad's report descriptor unchanged. Its feature reports come
 //!   from the pad service's cache, so Windows and Linux load their Precision Touchpad

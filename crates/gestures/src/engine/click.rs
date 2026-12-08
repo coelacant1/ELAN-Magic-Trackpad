@@ -1,6 +1,6 @@
 //! Physical clicks.
 //!
-//! The button follows Windows: two fingers or the lower right corner click right. Three
+//! The button follows Windows, so two fingers or the lower right corner click right and three
 //! fingers click middle. Only fingers near the clicking one count, as in libinput's
 //! clickfinger.
 
@@ -26,7 +26,7 @@ impl Engine {
             self.swipe.desktop_shown = false;
         }
         self.emit_base_buttons();
-        // hold the pointer still (pressing the pad shifts the finger)
+        // hold the pointer still because pressing the pad shifts the finger
         self.click_freeze_until_us = now_us.saturating_add(CLICK_FREEZE_US);
     }
 

@@ -1,8 +1,8 @@
 //! Asks running firmware to start the UF2 bootloader.
 //!
-//! The bridge takes `bootloader` on its serial console (the Pico firmware ignores it).
-//! Seeed's own and Arduino firmware cannot be asked: their 1200-baud touch starts the
-//! serial-only update mode, without the UF2 drive, so reset has to be double-tapped.
+//! The bridge takes `bootloader` on its serial console, but the Pico firmware ignores it.
+//! Seeed's own and Arduino firmware can't be asked, because their 1200-baud touch starts the
+//! serial-only update mode. That mode has no UF2 drive, so you have to double-tap reset.
 
 use std::io::Write;
 use std::thread;
@@ -55,7 +55,7 @@ pub fn request_bootloader() -> Result<usize, String> {
         let name = &port.port_name;
         match classify(name, usb.vid, usb.pid) {
             Port::SeeedFirmware => {
-                println!("uf2: {name} runs Seeed/Arduino firmware: double-tap the XIAO's reset");
+                println!("uf2: {name} runs Seeed/Arduino firmware, so double-tap the XIAO's reset");
             }
             Port::Bridge => match send_command(name) {
                 Ok(()) => {

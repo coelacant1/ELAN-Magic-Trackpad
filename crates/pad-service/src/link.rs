@@ -73,7 +73,7 @@ impl Link {
         true
     }
 
-    /// Reports a palm from an ELAN register (pad reports omit palms).
+    /// Reports a palm from an ELAN register because pad reports omit palms.
     pub fn palm_detected(&self) -> bool {
         self.palm.load(Ordering::Relaxed)
     }
@@ -104,7 +104,7 @@ impl Link {
 
     /// Returns whether a full queue dropped a report since the last call.
     pub fn take_dropped(&self) -> bool {
-        // load then store (thumbv6m has no atomic swap)
+        // load then store because thumbv6m has no atomic swap
         let dropped = self.dropped.load(Ordering::Acquire);
         if dropped {
             self.dropped.store(false, Ordering::Release);
@@ -125,7 +125,7 @@ impl Link {
 
     /// Feeds a synthetic gesture to the personality at the pad's frame rate.
     ///
-    /// The pad's own reports keep flowing, so nothing may touch the pad meanwhile.
+    /// The pad's own reports keep coming, so nothing may touch the pad meanwhile.
     pub async fn inject(&self, pad: &PadInfo, gesture: &Gesture, delay: &mut impl DelayNs) {
         log::info!("inject: {gesture}");
         for n in 0..gesture.frame_count() {
@@ -141,7 +141,7 @@ impl Link {
     /// Runs `inject` or a diagnostic command typed on the console.
     ///
     /// Logs the help, with `board_help` after it, for any other line. `pad` is the pad once
-    /// it is initialized; `inject <fingers> [hold|swipe] [ms]` sends synthetic touches.
+    /// it's initialized. `inject <fingers> [hold|swipe] [ms]` sends synthetic touches.
     pub async fn console_line(
         &self,
         pad: Option<&PadInfo>,

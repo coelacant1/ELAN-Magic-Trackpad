@@ -1,7 +1,7 @@
 //! The Raspberry Pi reset interface, so `picotool -f` can reboot a running device.
 //!
-//! It is a vendor interface (class 0xFF, subclass 0x00, protocol 0x01) without endpoints.
-//! Request 1 reboots to BOOTSEL; the low 7 bits of wValue disable bootloader interfaces.
+//! It's a vendor interface (class 0xFF, subclass 0x00, protocol 0x01) without endpoints.
+//! Request 1 reboots to BOOTSEL, and the low 7 bits of wValue disable bootloader interfaces.
 //! Request 2 reboots into the firmware in flash.
 
 use embassy_usb::control::{OutResponse, Recipient, Request, RequestType};

@@ -104,7 +104,7 @@ impl DeviceState {
         self.wake.wait().await
     }
 
-    /// Marks the host as configured or gone; losing it ends the host session.
+    /// Marks the host as configured or gone, and losing it ends the host session.
     ///
     /// Bluetooth calls this for a host that connects and subscribes, or disconnects.
     pub fn set_link_up(&self, up: bool) {
@@ -135,13 +135,14 @@ impl Default for DeviceState {
     }
 }
 
-/// Returns the uptime, wrapped to 32 bits (enough to subtract two times).
+/// Returns the uptime, wrapped to 32 bits, which is enough
+/// to subtract two times.
 pub fn now_ms() -> u32 {
     Instant::now().as_millis() as u32
 }
 
 fn increment(counter: &AtomicU32) {
-    // load then store (thumbv6m has no atomic add)
+    // load then store because thumbv6m has no atomic add
     let next = counter.load(Ordering::Relaxed).wrapping_add(1);
     counter.store(next, Ordering::Relaxed);
 }

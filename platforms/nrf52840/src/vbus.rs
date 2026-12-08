@@ -29,10 +29,10 @@ pub(crate) fn detector() -> &'static SoftwareVbusDetect {
 
 /// Passes cable changes to the USB driver.
 pub async fn poll() -> ! {
-    // create it here too (a build on battery may never start USB)
+    // create it here too because on battery USB may never start
     let detector = detector();
     let mut was_detected = detector.is_usb_detected();
-    // repeat the first ready (it may have followed the driver's start)
+    // repeat the first ready because it may have followed the driver's start
     let mut was_ready = false;
     loop {
         let (detected, ready) = usb_power();

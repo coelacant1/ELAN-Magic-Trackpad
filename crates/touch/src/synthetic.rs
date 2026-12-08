@@ -1,7 +1,7 @@
 //! Synthetic touches in the pad's own report format, for end-to-end tests without a finger.
 //!
 //! Frame assembly, the personalities, USB or Bluetooth and the host's driver all handle them
-//! as real contacts. Fingers lie side by side across the middle of the pad; a swipe moves
+//! as real contacts. Fingers lie side by side across the middle of the pad, and a swipe moves
 //! them left to right.
 
 use core::fmt;
@@ -15,7 +15,7 @@ use crate::assembler::SIZE_NOT_MEASURED;
 pub const FRAME_INTERVAL_MS: u32 = 8;
 /// Advances the scan time (100 us units) by one frame interval.
 const SCAN_TIME_PER_FRAME: u16 = 80;
-/// Bounds the report buffer (the ELAN touch report is 11 bytes).
+/// Bounds the report buffer, which fits the 11-byte ELAN touch report.
 const MAX_REPORT_LEN: usize = 64;
 const DEFAULT_DURATION_MS: u32 = 800;
 const MAX_DURATION_MS: u32 = 10_000;

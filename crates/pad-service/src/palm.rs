@@ -14,7 +14,7 @@ use crate::Link;
 const PALM_REGISTER: u16 = 0x030A;
 const PALM_THRESHOLD: i16 = -250;
 pub(crate) const IDLE_POLL_MS: u32 = 50;
-/// Matches the idle poll rate (a report comes every 8 ms).
+/// Matches the idle poll rate because a report comes every 8 ms.
 const REPORTS_PER_POLL: u8 = 7;
 /// Keeps the palm flagged about 300 ms after the last low reading.
 const HOLD_POLLS: u8 = 6;
@@ -49,7 +49,7 @@ impl PalmMonitor {
             return;
         }
         let mut raw = [0; 2];
-        // keep the last verdict if the read fails (the next poll retries)
+        // keep the verdict if the read fails because the next poll retries
         if pad.read_register(PALM_REGISTER, &mut raw).await.is_ok() {
             link.set_palm_detected(self.update(i16::from_le_bytes(raw)));
         }

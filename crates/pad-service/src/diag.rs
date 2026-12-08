@@ -1,12 +1,12 @@
 //! Diagnostic commands for exploring the pad, typed on the USB serial console.
 //!
-//! Reads are passive. `w` (raw write) and `s` (set feature) can change the pad's state; a
+//! Reads are passive, but `w` (raw write) and `s` (set feature) can change the pad's state. A
 //! power cycle restores it.
 //!
 //! The pad is an ELAN HID over I2C device (04F3:311C, address 0x2C). A register read is a
 //! write of `reg_lo reg_hi`, a repeated start, then 2 bytes. Feature 0x0D reaches the same
-//! registers: write `0D reg_lo reg_hi val_lo val_hi`; read by writing `0D 05 03 reg_lo reg_hi`,
-//! then GET_FEATURE 0x0D returns `reg_lo reg_hi val_lo val_hi`.
+//! registers. To write one, write `0D reg_lo reg_hi val_lo val_hi`. To read one, write
+//! `0D 05 03 reg_lo reg_hi`, after which GET_FEATURE 0x0D returns `reg_lo reg_hi val_lo val_hi`.
 //!
 //! | Register | XPS 9520 value | Meaning |
 //! |---|---|---|
@@ -29,8 +29,8 @@
 //! | 0x032D | drops from about 1050 to 800 under a palm |
 //! | 0x0331 | total touch signal: 0 idle, about 2900-3600 touched, valid only on some scans |
 //!
-//! Never write 0x0310, 0x0311, 0x0314-0x0316 (firmware update, reset, calibrate), feature
-//! 0x0B (firmware pages) or 0x0307 bit 0 (powers the sensor down).
+//! Never write 0x0310, 0x0311 or 0x0314-0x0316 (firmware update, reset, calibrate). Also never
+//! write feature 0x0B (firmware pages) or 0x0307 bit 0, which powers the sensor down.
 //!
 //! In native mode the pad sends report 0x5C, laid out as the touch report 0x04:
 //! `id status X(le) Y(le) scan(le) count button pressure size`.
@@ -99,7 +99,7 @@ pub enum DiagCommand {
         start: u16,
         end: u16,
     },
-    /// Logs `regs` every 50 ms while reports keep flowing.
+    /// Logs `regs` every 50 ms while reports keep arriving.
     Watch {
         secs: u16,
         regs: heapless::Vec<u16, MAX_WATCH_REGISTERS>,
@@ -183,9 +183,9 @@ impl Args<'_> {
     }
 }
 
-/// Parses one console line; a malformed or out-of-range argument rejects the line.
+/// Parses one console line and rejects it if an argument is malformed or out of range.
 ///
-/// Numbers are `0x` hex or decimal, byte lists are hex.
+/// Numbers are `0x` hex or decimal, and byte lists are hex.
 pub fn parse(line: &str) -> Option<DiagCommand> {
     let mut words = line.split_whitespace();
     let name = words.next()?;

@@ -116,7 +116,7 @@ impl Engine {
         if let Some(first_landed_at_us) = first_landed_at_us
             && demoted
         {
-            // time the tap from its fingers (the thumb landed long before)
+            // time the tap from its fingers because the thumb landed long before
             sequence.first_landed_at_us = sequence.first_landed_at_us.max(first_landed_at_us);
         }
     }

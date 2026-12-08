@@ -31,8 +31,9 @@ pub struct Plan {
     pub detect_mac: bool,
 }
 
-/// A boot request wins. A remembered Mac skips detection: `MacTrackpad` falls back to
-/// `WindowsPtp` itself when the handshake never starts.
+/// A boot request takes precedence over the strategy and the remembered host. A remembered Mac
+/// skips detection, because `MacTrackpad` falls back to `WindowsPtp` by itself if the
+/// handshake never starts.
 pub fn plan(
     strategy: Strategy,
     boot_request: Option<BootRequest>,

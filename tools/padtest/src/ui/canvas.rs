@@ -114,7 +114,7 @@ pub fn pad(f: &mut Frame, area: Rect, m: &Model, now: Instant) {
 
 fn mac_finger(context: &mut Context, finger: &MacFinger, (width, height): SizeMm) {
     let x = f64::from(finger.x) * width;
-    // keep y unflipped (it grows upwards, unlike the pad's)
+    // keep y unflipped because it grows upwards, unlike the pad's
     let y = f64::from(finger.y) * height;
     let radius = f64::from(finger.major) / 2.0;
     let radius = radius.clamp(MIN_CONTACT_RADIUS_MM, MAX_MAC_CONTACT_RADIUS_MM);

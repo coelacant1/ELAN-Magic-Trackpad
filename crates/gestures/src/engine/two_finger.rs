@@ -161,7 +161,7 @@ impl Engine {
                 }
                 Mode::Scroll => {
                     self.two_finger.scroll_lock = ScrollLock::from_travel(pair.centroid_travel_mm);
-                    // scroll the travel spent deciding too (the velocity leaves it out)
+                    // scroll the travel spent deciding too, because the velocity omits it
                     scroll_mm = pair.centroid_travel_mm;
                 }
                 Mode::Undecided | Mode::PointerWithRestingFinger => return,

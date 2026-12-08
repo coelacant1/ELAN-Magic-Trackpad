@@ -65,7 +65,7 @@ pub async fn bring_up(mut pins: Pins) -> Result<(Pad, &'static PadInfo), Missing
     let parts = (bus, Input::new(pins.interrupt, Pull::Up), Delay);
     match pad_service::find(parts).await {
         Ok(mut pad) => {
-            // panic if called twice (the cell holds one pad)
+            // panic if called twice because the cell holds one pad
             static CELL: StaticCell<PadInfo> = StaticCell::new();
             let info = CELL.init(pad_service::init_with_retry(&mut pad, &LINK).await);
             Ok((pad, info))

@@ -42,7 +42,7 @@ impl App<'_> {
             self.recorder.cursor(position, now);
             self.model.cursor_sample(position);
         }
-        // rescan until found (the bridge's trackpad appears seconds after plug-in)
+        // rescan until found because the bridge's trackpad appears seconds after plug-in
         let mac = &self.model.mac;
         let due = now.duration_since(self.last_rescan) > MAC_RESCAN_INTERVAL;
         if mac.supported && !mac.listening() && due {
@@ -85,7 +85,7 @@ pub fn run(model: &mut Model, link: &Link, quit: &AtomicBool, record: bool) -> i
     if record {
         app.recorder.toggle(Path::new(LOG_DIR))?;
     }
-    // restore after a failed start too (raw mode may already be on)
+    // restore after a failed start too because raw mode may be on
     let mut terminal = ratatui::try_init().inspect_err(|_| ratatui::restore())?;
     let result = (|| -> io::Result<()> {
         while !quit.load(Ordering::SeqCst) {

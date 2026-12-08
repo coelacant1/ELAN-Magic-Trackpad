@@ -19,7 +19,8 @@ const USAGE: &str = "usage:
   uf2 flash <elf> [--wait <secs>]    wait for the UF2 drive, then copy the firmware onto it";
 const DEFAULT_WAIT: Duration = Duration::from_secs(20);
 const UF2_FILE_NAME: &str = "FIRMWARE.UF2";
-// copy in pieces (macOS fails one large write when the bootloader resets)
+// copy in pieces because macOS fails one large write
+// when the bootloader resets
 const COPY_CHUNK_LEN: usize = 4096;
 
 fn main() -> ExitCode {
@@ -77,9 +78,7 @@ fn write(path: &Path, uf2: &[u8]) -> Result<(), String> {
 fn flash(elf: &Path, wait: Duration) -> Result<(), String> {
     let uf2 = convert(elf)?;
     if volume::find().is_none() {
-        println!(
-            "uf2: waiting for the XIAO's UF2 drive (double-tap reset to enter the bootloader)"
-        );
+        println!("uf2: waiting for the XIAO's UF2 drive. If it doesn't appear, double-tap reset.");
     }
     let volume = volume::wait(wait).ok_or("no nRF52840 UF2 bootloader drive found")?;
     let target = volume.join(UF2_FILE_NAME);
@@ -92,9 +91,11 @@ fn flash(elf: &Path, wait: Duration) -> Result<(), String> {
     for chunk in uf2.chunks(COPY_CHUNK_LEN) {
         file.write_all(chunk).map_err(|error| at(&target)(&error))?;
     }
-    // expect the drive to vanish (the bootloader resets on the last block)
+    // expect the drive to vanish because the last block resets the bootloader
     if let Err(error) = file.sync_all() {
-        println!("uf2: drive went away while syncing ({error}); the bootloader restarts itself");
+        println!(
+            "uf2: the drive went away during sync ({error}) because the bootloader restarts itself"
+        );
     }
     println!("uf2: done");
     Ok(())

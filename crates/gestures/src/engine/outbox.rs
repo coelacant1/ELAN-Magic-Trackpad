@@ -79,7 +79,7 @@ impl Outbox {
     }
 }
 
-/// Overwrites the newest item of a full queue (the final state matters).
+/// Overwrites a full queue's newest item because the final state matters.
 fn push_or_replace_newest<T, const N: usize>(queue: &mut Deque<T, N>, item: T) {
     if let Err(item) = queue.push_back(item)
         && let Some(newest) = queue.back_mut()

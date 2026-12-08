@@ -1,8 +1,8 @@
 //! Three and four finger swipes.
 //!
 //! The shortcuts follow the Windows touchpad settings. Three fingers sideways open the app
-//! switcher and step through it until they lift; four switch desktops. Up opens Task View
-//! and down shows the desktop, with either finger count.
+//! switcher and step through it until they lift. Four fingers sideways switch desktops. A
+//! swipe up opens Task View and a swipe down shows the desktop, with either number of fingers.
 
 use libm::fabsf;
 

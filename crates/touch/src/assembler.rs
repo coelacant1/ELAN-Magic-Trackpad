@@ -81,7 +81,7 @@ impl FrameAssembler {
         let slots = layout.fingers.len();
         // hybrid mode: the first report carries the count, the rest carry 0
         let is_continuation = count == Some(0) && self.received < self.expected;
-        // start over on a new scan time (the old frame is incomplete)
+        // start over at a new scan time because the old frame's incomplete
         let is_same_scan = scan_time.is_none() || scan_time == self.pending.scan_time_100us;
         if !(is_continuation && is_same_scan) {
             self.pending.contacts.clear();
@@ -94,7 +94,7 @@ impl FrameAssembler {
         }
         for finger in layout.fingers.iter().take(self.expected - self.received) {
             if let Some(contact) = self.reader.read(finger, data, self.received) {
-                // drop contacts past MAX_FINGERS (the count field can claim more)
+                // drop contacts past MAX_FINGERS because the count field can claim more
                 let _ = self.pending.contacts.push(contact);
             }
             self.received += 1;

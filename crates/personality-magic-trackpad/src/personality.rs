@@ -1,8 +1,8 @@
-//! The run loop: encodes the pad's frames and keeps the host's contacts in step.
+//! The run loop, which encodes the pad's frames and keeps the host's contacts in step.
 //!
-//! macOS has no timeout for a contact or a button that stops being reported. After the
-//! host missed a report (a write that timed out, a suspend, a full queue) the personality
-//! sends the reports that lift what the host still holds.
+//! macOS has no timeout for a contact or a button that stops being reported. The host can miss
+//! a report because of a write that timed out, a suspend or a full queue. After that, the
+//! personality sends the reports that lift what the host still holds.
 
 use bridge_core::boot::BootRequest;
 use bridge_core::{HostOs, Outcome, ReportSink, Variant};
@@ -284,7 +284,7 @@ impl<'d, S: ReportSink> MagicTrackpad<'d, S> {
         if self.host_listens()
             && let Some(report) = self.encoder.idle_report(now_ms())
         {
-            // skip an idle report the host does not take (no contact changes)
+            // skip an idle report the host misses because it changes no contacts
             let _ = self.send(&report, IDLE_WRITE_TIMEOUT_MS).await;
         }
         let device = self.bridge.device;

@@ -10,7 +10,7 @@ uf2() {
 
 # ask a running bridge, unless the drive is already there
 if ! uf2 detect 2>/dev/null; then
-    # continue (flash waits for a double-tap of reset)
+    # continue because flash waits for a double-tap of reset
     uf2 reboot || true
 fi
 # UF2_WAIT sets how many seconds to wait for the drive

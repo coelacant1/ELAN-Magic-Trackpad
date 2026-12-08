@@ -22,7 +22,7 @@ const MAX_SCAN_INTERVAL_MS: f64 = 100.0;
 const SCAN_INTERVAL_SMOOTHING: f64 = 0.05;
 const SCAN_TIME_UNITS_PER_MS: f64 = 10.0;
 const CURSOR_MOVED_THRESHOLD: f64 = 3.0;
-/// Drops contacts once reports stop (the lift may be lost).
+/// Drops contacts once reports stop because the lift may be lost.
 const STALE_AFTER: Duration = Duration::from_millis(250);
 const RATE_WINDOW: Duration = Duration::from_secs(1);
 /// Bounds the timestamps of one rate, far above any report rate.
@@ -51,7 +51,7 @@ impl RateMeter {
     }
 }
 
-/// Holds a contact's last measurement (only a frame's first contact carries one).
+/// Holds the last measurement because only a frame's first contact has one.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Track {
     pub pressure: Option<u8>,

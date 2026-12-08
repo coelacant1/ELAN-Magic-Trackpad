@@ -1,8 +1,8 @@
 //! The UART output of the `log` backend.
 //!
-//! A task writes the UART from a buffer, because a blocking write per line (about 0.8 ms at
-//! 921600 baud) stalls the task that logs. A full buffer drops output. After a panic no task
-//! runs, so writes block instead.
+//! A task writes the UART from a buffer, because blocking writes stall the task that logs.
+//! Each line takes about 0.8 ms at 921600 baud. A full buffer drops output. After a panic no
+//! task runs, so writes block instead.
 
 use core::cell::RefCell;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -38,9 +38,9 @@ pub async fn drain_uart() -> ! {
     let mut chunk = [0u8; UART_CHUNK_LEN];
     loop {
         let len = UART_BUFFER.read(&mut chunk).await;
-        // take the driver out (no lock may span the await)
+        // take the driver out because no lock may span the await
         if let Some(mut tx) = TX.lock(|t| t.borrow_mut().take()) {
-            // ignore a UART fault (there is nowhere to report it)
+            // ignore a UART fault because there's nowhere to report it
             let _ = tx.write(&chunk[..len]).await;
             TX.lock(|t| *t.borrow_mut() = Some(tx));
         }
@@ -52,14 +52,14 @@ fn write_uart(line: &str) {
         TX.lock(|tx| {
             if let Some(tx) = tx.borrow_mut().as_mut() {
                 line_logger::write_crlf(line, |bytes| {
-                    // ignore a UART fault (there is nowhere to report it)
+                    // ignore a UART fault because there's nowhere to report it
                     let _ = tx.blocking_write(bytes);
                 });
             }
         });
     } else {
         line_logger::write_crlf(line, |bytes| {
-            // drop what does not fit (never wait for the UART)
+            // drop what doesn't fit so nothing waits for the UART
             let _ = UART_BUFFER.try_write(bytes);
         });
     }

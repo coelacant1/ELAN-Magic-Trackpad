@@ -25,11 +25,12 @@ console: send firmware console commands and print the replies, e.g.
             latency normal|high | inject <fingers> [hold|swipe] [ms]
 
 selftest: switches the bridge to each transport (default: usb, then bluetooth) and injects
-  synthetic touches (firmware `inject`), checking what macOS decodes: 1-5 fingers held, a
-  one-finger swipe, and over Bluetooth a dropped link reconnecting. Keep hands off the pad
-  while it runs; Bluetooth needs the Bluetooth firmware and a bonded Mac. The cursor is held
-  still; with Accessibility permission for the terminal, clicks, scrolls and gestures are
-  swallowed too. --repeat runs the whole sequence n times (at most 100).
+  synthetic touches with the firmware's `inject` command. It checks what macOS decodes for 1-5
+  fingers held and a one-finger swipe. Over Bluetooth it also checks that a dropped link
+  reconnects. Keep your hands off the pad while it runs. For bluetooth, you need the Bluetooth
+  firmware and a bonded Mac. The cursor is held still, and if the terminal has Accessibility
+  permission, clicks, scrolls and gestures are blocked too. --repeat runs the whole sequence
+  n times (at most 100).
 
 TUI keys: q / Ctrl-C quit, r reset stats + checklist, p pause, m rescan macOS devices,
           l start/stop recording to padtest-logs/session-*.jsonl,

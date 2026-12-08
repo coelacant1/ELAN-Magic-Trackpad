@@ -33,7 +33,7 @@ impl<'d> PtpReports<'d> {
 
     /// Drops a report ID that a host put before a whole payload.
     ///
-    /// The ID alone proves nothing: input mode 3 is also report 3 on the ELAN pad.
+    /// The ID alone proves nothing, because input mode 3 is also report 3 on the ELAN pad.
     fn payload<'a>(&self, id: u8, data: &'a [u8]) -> &'a [u8] {
         let declared = self.layout.report_len(ReportKind::Feature, id);
         match data.split_first() {

@@ -1,7 +1,7 @@
-//! The `log` backend of the firmware: one timestamped line per record.
+//! The `log` backend of the firmware, which writes one timestamped line per record.
 //!
-//! Each line goes to the platform's own output first (a UART), then to an optional second
-//! consumer (a USB serial port).
+//! Each line goes first to the platform's own output (a UART). It then goes to an optional
+//! second consumer (a USB serial port).
 
 #![no_std]
 
@@ -58,7 +58,7 @@ impl log::Log for Logger {
     fn log(&self, record: &log::Record) {
         let ms = embassy_time::Instant::now().as_millis();
         let mut line = Line(heapless::String::new());
-        // keep the truncated line (the error only says it is full)
+        // keep the truncated line because the error only says it's full
         let _ = write!(
             line,
             "[{:>7}.{:03} {:<5} {}] {}",
@@ -80,7 +80,7 @@ impl log::Log for Logger {
     fn flush(&self) {}
 }
 
-/// Installs the logger; `output` gets each line without its end.
+/// Installs the logger, and `output` gets each line without its end.
 ///
 /// Call once, before other tasks run.
 pub fn install(output: fn(&str), level: log::LevelFilter) {
@@ -108,7 +108,7 @@ mod tests {
     fn a_long_line_is_cut() {
         let mut line = Line(heapless::String::new());
         for _ in 0..MAX_LINE_LEN {
-            // ignore the full line (the cut is under test)
+            // ignore the full line because the test checks the cut
             let _ = line.write_str("ab");
         }
         assert_eq!(line.0.len(), MAX_LINE_LEN);

@@ -57,7 +57,7 @@ fn watch(session: Session) -> ExitCode {
     let (tx, rx) = events::queue();
     // queue the devices first, so a recording logs them
     let devices = Event::MacDevices(macos::scan(&tx));
-    // drop the list if the queue is already full (a rescan follows)
+    // drop the list if the queue is full because a rescan follows
     let _ = tx.try_send(devices);
     // dropping the console sends `raw off`, on a panic too
     let console = serial::spawn(session.port.clone(), tx.clone());

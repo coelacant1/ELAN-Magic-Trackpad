@@ -1,6 +1,6 @@
 //! Reads the loadable bytes of a 32-bit little-endian ELF at their load (physical) addresses.
 //!
-//! Parsed by hand: only a few fields of the loadable segments are needed.
+//! It's parsed by hand, because only a few fields of the loadable segments are needed.
 
 const MAGIC: &[u8; 4] = b"\x7FELF";
 const CLASS_32: u8 = 1;

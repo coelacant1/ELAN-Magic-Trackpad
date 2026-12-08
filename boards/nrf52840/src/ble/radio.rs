@@ -1,8 +1,8 @@
 //! Starts the Multiprotocol Service Layer (MPSL) and the SoftDevice Controller.
 //!
 //! MPSL provides its own critical section, which leaves its radio interrupts running, so a
-//! Bluetooth build has no `single-core-critical-section`. Building `nrf-sdc-sys` needs
-//! libclang.
+//! Bluetooth build has no `single-core-critical-section`. You need libclang to build
+//! `nrf-sdc-sys`.
 
 use embassy_executor::Spawner;
 use embassy_nrf::mode::Async;
@@ -85,7 +85,8 @@ async fn mpsl_task(mpsl: &'static MultiprotocolServiceLayer<'static>) -> ! {
 
 /// Starts the radio and returns its controller and flash driver. Call once.
 pub async fn start(spawner: &Spawner, parts: Radio, keep_usb_clock: bool) -> (Ble, Flash) {
-    // panic if called twice (here and below, the cells hold one radio)
+    // panic if called twice (here and below)
+    // because the cells hold one radio
     static MPSL: StaticCell<MultiprotocolServiceLayer> = StaticCell::new();
     static TIMESLOTS: StaticCell<mpsl::SessionMem<TIMESLOT_SESSIONS>> = StaticCell::new();
     static RNG_DRIVER: StaticCell<rng::Rng<'static, Async>> = StaticCell::new();
@@ -101,7 +102,7 @@ pub async fn start(spawner: &Spawner, parts: Radio, keep_usb_clock: bool) -> (Bl
     spawner.spawn(mpsl_task(mpsl).expect("mpsl task"));
     if keep_usb_clock {
         match mpsl.request_hfclk().await {
-            // never release it (MPSL would stop the crystal between radio events)
+            // never release it, so MPSL keeps the crystal on between radio events
             Ok(clock) => core::mem::forget(clock),
             Err(e) => log::warn!("ble: could not hold the 32 MHz clock for USB: {:?}", e),
         }

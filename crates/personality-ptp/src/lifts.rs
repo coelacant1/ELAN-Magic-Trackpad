@@ -1,12 +1,11 @@
-//! Tracks the contacts the host believes are touching, to lift them after a gap.
+//! Tracks the contacts last reported to the host as touching, to lift them after a gap.
 //!
-//! Windows has no timeout for a contact that stops being reported: the device must report
-//! tip = 0. After reports were lost (a full queue, a suspend, a write that timed out) the
-//! personality sends the tip-up reports built here.
+//! Windows has no timeout for a contact that stops being reported, so the device must report
+//! tip = 0. Reports can be lost to a full queue, a suspend or a write that timed out. After
+//! that, the personality sends the tip-up reports built here.
 //!
-//! In a hybrid report only the first `contact count` slots are valid, and a count of 0
-//! marks a continuation report with one slot. The scan time counts 100 us and wraps at 16
-//! bits.
+//! In a hybrid report only the first `contact count` slots are valid. A count of 0 marks a
+//! continuation report with one slot. The scan time counts 100 us and wraps at 16 bits.
 
 use heapless::Vec;
 use hid_descriptor::{Field, FingerFields, MAX_FINGERS, PtpLayout, ReportKind, set_if_present};
@@ -57,14 +56,14 @@ pub(crate) struct ContactTracker {
     contact_count: Option<Field>,
     scan_time: Option<Field>,
     last_scan_time: i32,
-    /// Lists the contacts the host believes are down.
+    /// Lists the contacts last reported to the host as down.
     active: Vec<Contact, MAX_FINGERS>,
     /// Marks the contact IDs, modulo 16, that started under a palm.
     guarded_ids: u16,
 }
 
 impl ContactTracker {
-    /// Returns nothing for a pad whose lifts cannot be built.
+    /// Returns nothing for a pad whose lifts can't be built.
     ///
     /// Every finger needs a tip switch and a contact ID, and the report must fit.
     pub(crate) fn new(layout: &PtpLayout) -> Option<Self> {
@@ -96,7 +95,8 @@ impl ContactTracker {
 
     /// Clears the confidence of contacts that start while `palm` is set, until they lift.
     ///
-    /// The host's own palm rejection then drops them. Call it before [`Self::observe`].
+    /// The host's own palm rejection then drops them. Call `guard` on each report before
+    /// [`Self::observe`].
     pub(crate) fn guard(&mut self, report: &mut [u8], palm: bool) {
         let Some(offset) = self.fields_offset(report) else {
             return;
@@ -140,7 +140,7 @@ impl ContactTracker {
             match (is_touching, known) {
                 (true, Some(at)) => self.active[at] = contact,
                 (true, None) => {
-                    // drop a contact past MAX_FINGERS (its lift is never sent)
+                    // drop a contact past MAX_FINGERS, so its lift is never sent
                     let _ = self.active.push(contact);
                 }
                 (false, Some(at)) => {
@@ -165,13 +165,13 @@ impl ContactTracker {
         }
     }
 
-    /// Returns reports that lift every contact the host believes is down.
+    /// Returns reports that lift every contact last reported to the host as down.
     ///
     /// Call [`Self::lifts_delivered`] once the host has received them all.
     pub(crate) fn lifts(&self) -> Lifts {
         let total = self.active.len();
         let frame = self.active.chunks(self.slots.len()).enumerate();
-        // announce the count in the first report only (as hybrid pads do)
+        // announce the count in the first report only because hybrid pads do
         frame
             .map(|(n, contacts)| self.lift_report(contacts, if n == 0 { total } else { 0 }))
             .collect()

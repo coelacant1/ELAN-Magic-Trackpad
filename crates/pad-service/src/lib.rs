@@ -1,7 +1,7 @@
 //! The touchpad side of the bridge, independent of the USB personality.
 //!
-//! USB control handlers must answer synchronously, so they read and update the feature
-//! report cache through [`Link`] while [`run`] exchanges reports with the pad.
+//! USB control handlers must answer synchronously, so they read and update the cache of
+//! feature reports through [`Link`]. Meanwhile [`run`] exchanges reports with the pad.
 
 #![no_std]
 

@@ -41,7 +41,7 @@ pub fn read_some(port: &mut impl Read, buf: &mut [u8]) -> io::Result<usize> {
 /// Picks only the bridge's IDs, so no other device is opened.
 fn pick_port(ports: &[SerialPortInfo]) -> Option<String> {
     let is_bridge = |port: &&SerialPortInfo| {
-        // skip the dial-in twin of each macOS port (it blocks on DCD)
+        // skip each macOS port's dial-in twin because it blocks on DCD
         let dial_in = port.port_name.starts_with("/dev/tty.");
         matches!(&port.port_type, SerialPortType::UsbPort(usb)
             if !dial_in && BRIDGE_USB_IDS.contains(&(usb.vid, usb.pid)))
@@ -51,13 +51,14 @@ fn pick_port(ports: &[SerialPortInfo]) -> Option<String> {
 }
 
 pub fn detect_port() -> Option<String> {
-    // treat a failed listing as no port (callers retry or report it)
+    // treat a failed listing as no port
+    // because callers retry or report it
     pick_port(&serialport::available_ports().ok()?)
 }
 
 /// Returns the USB (vendor, product) of the named port.
 pub fn usb_id(name: &str) -> Option<(u16, u16)> {
-    // treat a failed listing as unknown (the caller reports it)
+    // treat a failed listing as unknown because the caller reports it
     let ports = serialport::available_ports().ok()?;
     let port = ports.into_iter().find(|port| port.port_name == name)?;
     match port.port_type {
@@ -123,9 +124,9 @@ impl Reader {
 
     /// Opens the port and turns the raw dump on, unless stopping.
     fn connect(&self, name: &str) -> Result<Box<dyn SerialPort>, String> {
-        let busy = |e| format!("{name}: {e} (busy? another console may have it open)");
+        let busy = |e| format!("{name}: {e}, perhaps because another console has the port open");
         let mut port = open(name).map_err(busy)?;
-        // continue without DTR (not every port has the line)
+        // continue without DTR because not every port has the line
         let _ = port.write_data_terminal_ready(true);
         let mut writer = port.try_clone().map_err(|e| format!("{name}: {e}"))?;
         let mut slot = self.writer.lock().unwrap_or_else(PoisonError::into_inner);
@@ -158,7 +159,7 @@ impl Reader {
         let mut last = String::new();
         while !self.stopped() {
             let Some(name) = fixed_port.clone().or_else(detect_port) else {
-                let missing = "bridge serial port not found (plug it in, or use --port)";
+                let missing = "bridge serial port not found, so plug the bridge in or use --port";
                 self.status(&mut last, missing.into());
                 thread::sleep(RETRY_DELAY);
                 continue;
@@ -179,7 +180,7 @@ impl Reader {
                 return;
             };
             *self.writer.lock().unwrap_or_else(PoisonError::into_inner) = None;
-            self.status(&mut last, format!("{name}: {error}; reconnecting..."));
+            self.status(&mut last, format!("{name}: {error}. Reconnecting..."));
             thread::sleep(RETRY_DELAY);
         }
     }
@@ -215,7 +216,7 @@ impl Console {
     pub fn shutdown(&mut self) -> Option<bool> {
         self.shared.stop.store(true, Ordering::SeqCst);
         if let Some(thread) = self.thread.take() {
-            // continue after a panicked reader (its message is already printed)
+            // continue after a panicked reader because its message is already printed
             let _ = thread.join();
         }
         let writer = self.shared.writer.lock();
@@ -227,7 +228,7 @@ impl Console {
 
 impl Drop for Console {
     fn drop(&mut self) {
-        // ignore the acknowledgement (a drop has no caller to tell)
+        // ignore the acknowledgement because a drop has no caller to tell
         self.shutdown();
     }
 }

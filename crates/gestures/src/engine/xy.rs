@@ -4,7 +4,7 @@ use core::ops::{Add, AddAssign, Div, Mul, Sub};
 
 use libm::{fabsf, hypotf};
 
-/// Holds a point, displacement or velocity (the name carries the unit).
+/// Holds a point, displacement or velocity, whose unit the name carries.
 #[derive(Clone, Copy, Default)]
 pub(super) struct Xy {
     pub x: f32,

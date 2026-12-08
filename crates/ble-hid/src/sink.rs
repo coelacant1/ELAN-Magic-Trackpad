@@ -14,7 +14,7 @@ const SEND_TIMEOUT: Duration = Duration::from_millis(50);
 
 /// Holds one input report, report ID first.
 pub type InputReport = heapless::Vec<u8, MAX_INPUT_LEN>;
-/// The transport clears it on disconnect (reports belong to one host).
+/// The transport clears it on disconnect because reports belong to one host.
 pub type InputQueue = Channel<CriticalSectionRawMutex, InputReport, QUEUE_LEN>;
 
 /// Accepts reports while a host is connected and awake.

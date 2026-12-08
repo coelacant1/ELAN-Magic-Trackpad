@@ -4,8 +4,9 @@
 //!
 //! - A contact that lifts gets one record in the stop state at its last position.
 //! - When the last contact lifts, VoodooInput's `VoodooInputSimulatorDevice` sends four
-//!   reports and so does the encoder: the stop records, the same report 10 ms later, that
-//!   report with the first record's type and state cleared, then a bare header at 20 ms.
+//!   reports, and so does the encoder. They are the stop records and then the same report
+//!   10 ms later. Next come that report with the first record's type and state cleared, and a
+//!   bare header at 20 ms.
 //! - A real device keeps sending empty reports after a lift. The tap and drag recognizer
 //!   needs them to time a double tap that turns into a drag.
 //! - While the button is down or four contacts touch, the confident contact nearest the
@@ -162,7 +163,7 @@ impl Encoder {
                 y_mm: contact.y_mm,
                 is_new: true,
             };
-            // cannot fail (only the frame's contacts have tracks)
+            // cannot fail because only the frame's contacts have tracks
             let _ = self.tracks.push(track);
         }
     }
@@ -187,7 +188,7 @@ impl Encoder {
         let thumb = thumb_id(frame);
         let force = self.force_click.pressure(frame, ms);
         for (index, contact) in frame.contacts.iter().enumerate() {
-            // skip a repeated pad ID (the host takes one record per identifier)
+            // skip a repeated pad ID because hosts take one record per identifier
             let mut earlier = frame.contacts[..index].iter();
             let is_repeated = earlier.any(|earlier| earlier.id == contact.id);
             let mut tracks = self.tracks.iter_mut();

@@ -1,8 +1,8 @@
 //! The remembered host, in the last 4 KB flash sector.
 //!
 //! The board's `memory.x` keeps that sector outside the program image. The record is rewritten
-//! only on a change, because erase and program take about 50 ms with interrupts off (USB answers
-//! NAK meanwhile).
+//! only on a change, because erase and program take about 50 ms with interrupts off. Meanwhile
+//! USB answers with NAK.
 
 use bridge_core::HostOs;
 use bridge_core::storage::{

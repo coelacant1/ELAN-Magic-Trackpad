@@ -51,7 +51,8 @@ const TUNNEL_REPLY_LEN: usize = 4;
 const MODE_REGISTER: u16 = 0x0300;
 const NATIVE_INPUT_LEN: u16 = 48;
 const SCAN_FEATURE_IDS: core::ops::RangeInclusive<u8> = 1..=0x0F;
-/// Reads into the whole buffer (the report may exceed its declaration).
+/// Reads into the whole buffer because the report may exceed
+/// its declaration.
 const SCAN_UNBOUNDED_FEATURE: u8 = 0x0C;
 const SCAN_PREVIEW_LEN: usize = 64;
 const REPORT_SWEEP_PREVIEW_LEN: usize = 32;

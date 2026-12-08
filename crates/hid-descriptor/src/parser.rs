@@ -61,7 +61,7 @@ mod main_flag {
     pub const VARIABLE: u32 = 1 << 1;
 }
 
-/// Holds both decodings of an item's data (the tag picks one).
+/// Holds both decodings of an item's data because the tag picks one.
 #[derive(Clone, Copy, Default)]
 struct Value {
     signed: i32,
@@ -249,7 +249,7 @@ impl Parser {
         let range = &mut self.locals.range;
         match item.tag {
             local_tag::USAGE => {
-                // drop usages past MAX_USAGES (no touchpad field has an index that high)
+                // drop usages past MAX_USAGES because no touchpad field indexes that high
                 let _ = self.locals.usages.push(usage);
             }
             local_tag::USAGE_MIN => *range = Some((usage, range.map_or(usage, |r| r.1))),
@@ -304,7 +304,7 @@ impl Parser {
         }
         let tags_blob = self.locals.usage(0) == VENDOR_PTP_CERT_BLOB;
         if kind == ReportKind::Feature && tags_blob && item_bits >= CERT_BLOB_BITS {
-            // prefer the 256-byte blob (some pads tag a short report too)
+            // prefer the 256-byte blob because some pads tag a short report too
             self.layout.cert_blob = Some(g.field(base));
             return;
         }

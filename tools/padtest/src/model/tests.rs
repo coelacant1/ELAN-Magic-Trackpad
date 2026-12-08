@@ -55,7 +55,7 @@ fn compares_macos_with_fresh_pad_frames_only() {
     let now = Instant::now();
     two_fingers(&mut model, now);
     model.handle(mac_frame(2), now);
-    // one confident finger also counts (macOS may drop the palm)
+    // one confident finger also counts because macOS may drop the palm
     model.handle(mac_frame(1), now);
     model.handle(mac_frame(3), now);
     model.handle(mac_frame(2), now + STALE_AFTER * 2);

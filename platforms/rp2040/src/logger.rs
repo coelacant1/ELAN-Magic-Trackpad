@@ -17,7 +17,7 @@ fn write_uart(line: &str) {
     TX.lock(|tx| {
         if let Some(tx) = tx.borrow_mut().as_mut() {
             line_logger::write_crlf(line, |bytes| {
-                // ignore a UART fault (there is nowhere to report it)
+                // ignore a UART fault because there's nowhere to report it
                 let _ = tx.blocking_write(bytes);
             });
         }

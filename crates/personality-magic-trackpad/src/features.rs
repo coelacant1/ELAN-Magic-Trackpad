@@ -17,9 +17,9 @@
 //! | 0xC8 | `C8 08` |
 //! | 0xDB | Device record: the reports above joined, each after a 2-byte tag |
 //!
-//! The host writes `01 <id>` to report 0x01, then reads report 0x01 for the length of
-//! report `id` without its ID byte. Only the reports of the device record, the device
-//! record itself and 0xC8 answer a length query.
+//! The host writes `01 <id>` to report 0x01 and then reads that report. The reply gives the
+//! length of report `id` without its ID byte. Only the reports of the device record, the
+//! device record itself and 0xC8 answer a length query.
 
 const LENGTH_QUERY: u8 = 0x01;
 const MODE: u8 = 0x02;

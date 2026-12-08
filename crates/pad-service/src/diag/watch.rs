@@ -111,7 +111,7 @@ impl<I: I2c, P: Wait, D: DelayNs> Console<'_, I, P, D> {
         let buf = &mut self.buf[..INPUT_READ_LEN];
         match self.pad.read_input(buf).await {
             Ok(Input::Report(report)) => {
-                // drop a report too long to queue (the buffer admits none)
+                // ignore the result because any report this buffer holds fits
                 let _ = self.link.forward(report);
                 touch.update(report);
             }
@@ -119,7 +119,7 @@ impl<I: I2c, P: Wait, D: DelayNs> Console<'_, I, P, D> {
                 log::warn!("pad: device reset itself, restoring configuration");
                 restore_config(self.pad, self.link).await;
             }
-            // skip a failed read (the pump counts errors after the watch)
+            // skip a failed read because the pump counts errors after the watch
             Ok(Input::Empty) | Err(_) => {}
         }
     }

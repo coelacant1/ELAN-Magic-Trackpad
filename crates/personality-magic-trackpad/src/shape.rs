@@ -1,13 +1,13 @@
 //! The axes, size and pressure a contact reports.
 //!
 //! The fixed shapes come from captures of a real Magic Trackpad 2. An ELAN pad measures the
-//! first contact's width and height in sensor traces of 3.8 mm; a typical fingertip covers
-//! 6 to 7 traces, which matches the major axis of 0x66 in the captures.
+//! first contact's width and height in sensor traces of 3.8 mm. A typical fingertip covers 6
+//! to 7 traces, which matches the major axis of 0x66 in the captures.
 //!
-//! The measured shape is limited at both ends. macOS treats a contact below the lightest
-//! touch of a real device as hovering, which loses light taps such as a two-finger
-//! right-click. A firm press of 11 by 8 traces must stay below the size of a palm, which
-//! macOS rejects itself.
+//! The measured shape is limited at both ends. macOS treats a contact below the lightest touch
+//! of a real device as hovering. That loses light taps such as a two-finger right-click. A
+//! firm press of 11 by 8 traces must stay below the size of a palm, which macOS rejects
+//! itself.
 
 use touch::Contact;
 

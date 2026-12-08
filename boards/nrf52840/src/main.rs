@@ -57,7 +57,8 @@ const PANIC_LOG_DRAIN_CYCLES: u32 = 10_000_000;
 
 static LINK: Link = Link::new();
 static DEVICE_STATE: DeviceState = DeviceState::new();
-/// Keeps the Bluetooth console apart (a charger's idle bus reads as suspended).
+/// Keeps the Bluetooth console apart because a charger's idle bus
+/// reads as suspended.
 #[cfg(feature = "ble")]
 static CONSOLE_STATE: DeviceState = DeviceState::new();
 

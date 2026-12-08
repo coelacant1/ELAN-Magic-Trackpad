@@ -127,7 +127,7 @@ pub struct Tap {
 }
 
 impl Tap {
-    /// Returns None without Accessibility permission (the tap cannot be created).
+    /// Returns None without Accessibility permission because the tap cannot be created.
     pub fn start(counts: Arc<Counts>) -> Option<Self> {
         let (ready, started) = mpsc::sync_channel(1);
         let stop = Arc::new(AtomicBool::new(false));
@@ -145,7 +145,7 @@ impl Drop for Tap {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         if let Some(thread) = self.thread.take() {
-            // continue after a panicked tap thread (the tap died with it)
+            // continue after a panicked tap thread because the tap died with it
             let _ = thread.join();
         }
     }

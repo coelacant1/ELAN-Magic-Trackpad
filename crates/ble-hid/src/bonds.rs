@@ -1,12 +1,12 @@
 //! One bonded host and its notification subscriptions, in the flash page at 0x000F2000.
 //!
-//! The page is in the application data area of the Adafruit bootloader, next to the
-//! remembered host (0x000F3000), so a UF2 file never overwrites it. The board writes it
-//! through the radio's flash timeslots, which keep the radio's timing while a page erase
-//! stalls the CPU.
+//! The page is in the Adafruit bootloader's area for application data, next to the remembered
+//! host (0x000F3000). A UF2 file never writes there. The board writes the page through the
+//! radio's flash timeslots. They keep the radio's timing while a page erase stalls the CPU.
 //!
-//! A bonded host does not subscribe again when it reconnects (the subscriptions are part
-//! of the bond), so without them the device would send it nothing after a power cycle.
+//! A bonded host doesn't subscribe again when it reconnects, because the subscriptions are
+//! part of the bond. If the device didn't store them, it would send that host nothing after a
+//! power cycle.
 //!
 //! | Offset | Bond record, 48 bytes |
 //! |---|---|
@@ -18,8 +18,8 @@
 //! | 43 | security level |
 //! | 44 | checksum, then 0xFF |
 //!
-//! The subscriptions follow: magic 0x5C0BCCCD, a length byte, TrouBLE's client attribute
-//! table, and a checksum at the end of the table's space.
+//! The subscriptions follow: magic 0x5C0BCCCD, a length byte and TrouBLE's client attribute
+//! table. A checksum ends the table's space.
 
 use embedded_storage_async::nor_flash::NorFlash;
 use trouble_host::config::CLIENT_ATT_TABLE_SIZE;
@@ -49,7 +49,7 @@ pub struct Stored {
     pub subscriptions: Option<Subscriptions>,
 }
 
-/// Aligns to a word (the radio flash driver reads words).
+/// Aligns to a word because the radio flash driver reads words.
 #[repr(C, align(4))]
 struct Words([u8; STORED_LEN]);
 

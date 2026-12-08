@@ -1,10 +1,10 @@
-//! `padtest selftest`: injects synthetic touches and checks what macOS decodes.
+//! `padtest selftest` injects synthetic touches and checks what macOS decodes.
 //!
 //! For each transport the bridge is switched over its console, then fed `inject` commands.
-//! That exercises everything after the pad: frame assembly, the personality, the transport
-//! and the host driver. Three or more fingers only hold still, so they trigger no system
-//! gestures. The input shield holds the cursor, so nothing happens on screen, and its
-//! event counts show whether a swipe was recognized as pointing or scrolling.
+//! That exercises everything after the pad: frame assembly, the personality, the transport and
+//! the host driver. Three or more fingers only hold still, so they trigger no system gestures.
+//! The input shield holds the cursor, so nothing happens on screen. Its event counts show
+//! whether a swipe was recognized as pointing or scrolling.
 
 mod bridge;
 
@@ -213,7 +213,7 @@ fn raise_shield() -> Result<Shield, String> {
 
 pub fn run(options: SelftestOptions) -> ExitCode {
     if !macos::SUPPORTED {
-        eprintln!("padtest selftest: needs macOS (it reads MultitouchSupport)");
+        eprintln!("padtest selftest: needs macOS because it reads MultitouchSupport");
         return ExitCode::FAILURE;
     }
     let shield = match raise_shield() {
@@ -228,8 +228,8 @@ pub fn run(options: SelftestOptions) -> ExitCode {
         match shield.swallowing() {
             true => "cursor held, pointer/scroll/gesture events swallowed",
             false =>
-                "cursor held only (give the terminal Accessibility permission \
-                      to swallow clicks, scrolls, gestures)",
+                "only the cursor is held. To block clicks, scrolls and gestures too, \
+                      give the terminal Accessibility permission",
         }
     );
     let (tx, rx) = events::queue();

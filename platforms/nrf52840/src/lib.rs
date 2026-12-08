@@ -1,8 +1,8 @@
 //! nRF52840 support code for the firmware.
 //!
-//! The radio's Multiprotocol Service Layer (MPSL) reserves interrupt priorities 0 and 1
-//! (nRF Connect SDK, "MPSL interrupt configuration"), so the application's interrupts run
-//! at priority 2, in the builds without Bluetooth too.
+//! The radio's Multiprotocol Service Layer (MPSL) reserves interrupt priorities 0 and 1 (nRF
+//! Connect SDK, "MPSL interrupt configuration"). So the application's interrupts run at
+//! priority 2, in the builds without Bluetooth too.
 //!
 //! USBD needs the 32 MHz crystal (nRF52840 Product Specification, USBD). The low frequency
 //! clock runs from the internal RC oscillator, so no 32.768 kHz crystal is needed.

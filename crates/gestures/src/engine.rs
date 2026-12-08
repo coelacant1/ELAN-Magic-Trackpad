@@ -1,8 +1,8 @@
 //! Gesture recognition, one touch frame at a time.
 //!
-//! One finger points. Two scroll, pinch, or point past a resting finger. Three and four
-//! swipe. Taps, clicks and scroll momentum run beside them. Times are microseconds on the
-//! caller's clock, distances are millimeters.
+//! One finger points, and two scroll, pinch, or point past a resting finger. Three or four
+//! fingers swipe. Taps, clicks and scroll momentum run beside them. Times are microseconds on
+//! the caller's clock, and distances are millimeters.
 
 mod click;
 mod outbox;
@@ -32,7 +32,7 @@ const SCAN_TIME_UNIT_S: f32 = 1e-4;
 const MIN_FRAME_DT_S: f32 = 0.004;
 const MAX_FRAME_DT_S: f32 = 0.1;
 const CONTACT_TIMEOUT_US: u64 = 150_000;
-/// Holds the pointer still after a lift (a lifting finger smears).
+/// Holds the pointer still after a lift because lifting fingers smear.
 const LIFT_SETTLE_US: u64 = 90_000;
 
 /// Turns touch frames into mouse reports and shortcuts.
@@ -141,7 +141,7 @@ impl Engine {
     pub fn tick(&mut self, now_us: u64) {
         let silent_us = now_us.saturating_sub(self.last_frame_at_us);
         if !self.tracks.is_empty() && silent_us > CONTACT_TIMEOUT_US {
-            // lift every contact (the pad stopped reporting them)
+            // lift every contact because the pad stopped reporting them
             let lifted = Frame {
                 button: self.button_down,
                 ..Frame::default()

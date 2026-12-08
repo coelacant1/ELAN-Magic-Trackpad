@@ -1,11 +1,11 @@
 //! Works around two behaviors of the embassy-nrf 0.11 TWIM driver on the pad bus.
 //!
 //! - A failed transfer returns before its STOP completes. The next transfer then takes the
-//!   stale STOPPED event for its own and reports the earlier result (a bus scan finds the
-//!   device one address late).
-//! - Adjacent writes go out as separate DMA bursts across a SUSPEND, which the ELAN pad does
-//!   not take as one message (it acknowledges SET_REPORT and ignores it). They are joined
-//!   into one buffer first.
+//!   stale STOPPED event for its own and reports the earlier result. So a bus scan finds the
+//!   device one address late.
+//! - Adjacent writes go out as separate DMA bursts across a SUSPEND. The ELAN pad doesn't take
+//!   them as one message, so it acknowledges SET_REPORT and ignores it. The writes are
+//!   therefore joined into one buffer first.
 
 use embassy_nrf::twim::{Error, Twim};
 use embassy_time::{Duration, Timer};

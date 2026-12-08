@@ -1,8 +1,8 @@
 //! The time stamped on each report, in milliseconds.
 //!
-//! The pad's scan time counts 100 us and wraps every 6.5 s. It paces the reports of one
-//! touch more evenly than the firmware's clock, which also includes the queue's delay. The
-//! firmware's clock covers the gaps the scan time cannot.
+//! The pad's scan time counts 100 us and wraps every 6.5 s. It paces the reports of one touch
+//! more evenly than the firmware's clock, which also includes the queue's delay. The
+//! firmware's clock covers the gaps the scan time can't.
 
 const TICKS_PER_MS: u64 = 10;
 /// Trusts the scan time only between frames closer than this.
@@ -21,7 +21,7 @@ pub(crate) struct Clock {
 impl Clock {
     /// Returns the time for the next report, later than every earlier stamp.
     ///
-    /// `now_ms` may wrap. Pass no scan time for a report the pad did not cause.
+    /// The value of `now_ms` may wrap. Pass no scan time for a report the pad didn't cause.
     pub(crate) fn advance(&mut self, scan_time_100us: Option<u16>, now_ms: u32) -> u64 {
         match self.last_now_ms {
             None => self.ticks_100us = u64::from(now_ms) * TICKS_PER_MS,

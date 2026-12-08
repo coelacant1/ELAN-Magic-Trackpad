@@ -41,14 +41,15 @@ pub enum Event {
 #[derive(Default)]
 pub struct State {
     pub max_input: u16,
-    /// Starts as two zero bytes (the probe rejects an empty one).
+    /// Starts as two zero bytes because the probe rejects an empty one.
     pub report_descriptor: Vec<u8>,
-    /// Length prefix included. The interrupt is low while non-empty.
+    /// Holds reports with their length prefix.
+    /// The interrupt is low while any remain.
     pub inputs: VecDeque<Vec<u8>>,
     /// Holds the interrupt low with no input queued.
     pub interrupt_stuck: bool,
     pub features: HashMap<u8, Vec<u8>>,
-    /// Maps a report ID to raw replies, length prefix included.
+    /// Maps a report ID to raw replies that include their length prefix.
     /// Each GET_REPORT of that ID consumes one ahead of `features`.
     pub raw_replies: HashMap<u8, VecDeque<Vec<u8>>>,
     /// Counts the upcoming bus operations that fail.
@@ -300,8 +301,8 @@ impl Wait for Interrupt {
     }
 }
 
-/// Stays pending one poll per started millisecond, so a timeout races a select's other
-/// side fairly, then advances the virtual clock.
+/// Stays pending one poll per started millisecond, then advances the virtual clock.
+/// A timeout therefore races a select's other side fairly.
 pub struct Delay(pub Shared);
 
 impl DelayNs for Delay {

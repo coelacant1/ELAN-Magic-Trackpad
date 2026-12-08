@@ -19,7 +19,8 @@ variant-ptp = []
 variant-mac = []
 # mask all interrupts in critical sections (for builds without a radio)
 single-core-critical-section = ["cortex-m/critical-section-single-core"]
-# Bluetooth LE; build with --no-default-features (MPSL brings a critical section)
+# Bluetooth LE; build with --no-default-features
+# because MPSL brings a critical section
 ble = [
     "dep:ble-hid",
     "dep:embassy-futures",

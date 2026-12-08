@@ -1,8 +1,8 @@
 //! Finds the touchpad on TWIM0 and prepares it.
 //!
-//! The bus runs at 400 kHz even on the internal pull-ups of about 13 kohm: over short wires
-//! they read without errors on the XIAO, and 100 kHz drops contacts with three or more
-//! fingers (the pad sends one finger per report).
+//! The bus runs at 400 kHz even on the internal pull-ups of about 13 kohm. They read without
+//! errors on the XIAO over short wires. At 100 kHz, contacts drop with three or more fingers
+//! because the pad sends one finger per report.
 
 use embassy_executor::Spawner;
 use embassy_nrf::Peri;
@@ -60,7 +60,7 @@ pub async fn bring_up(mut pins: Pins) -> Result<(Pad, &'static PadInfo), Missing
         false => "400 kHz (internal pull-ups)",
     };
     log::info!("i2c: {mode}");
-    // panic if called twice (the bus holds the buffer)
+    // panic if called twice because the bus holds the buffer
     static TX_RAM_BUFFER: StaticCell<[u8; TX_RAM_BUFFER_LEN]> = StaticCell::new();
     let buffer = TX_RAM_BUFFER.init([0; TX_RAM_BUFFER_LEN]);
     let config = i2c_config(external_pullups);
@@ -68,7 +68,7 @@ pub async fn bring_up(mut pins: Pins) -> Result<(Pad, &'static PadInfo), Missing
     let interrupt = Input::new(pins.interrupt, Pull::Up);
     match pad_service::find((SettlingTwim::new(twim), interrupt, Delay)).await {
         Ok(mut pad) => {
-            // panic if called twice (the cell holds one pad)
+            // panic if called twice because the cell holds one pad
             static CELL: StaticCell<PadInfo> = StaticCell::new();
             let info = CELL.init(pad_service::init_with_retry(&mut pad, &LINK).await);
             Ok((pad, info))

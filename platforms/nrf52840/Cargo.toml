@@ -5,7 +5,7 @@ license.workspace = true
 publish.workspace = true
 
 [features]
-# poll USB power in software (the radio's MPSL takes the CLOCK_POWER interrupt)
+# poll USB power in software because MPSL takes the CLOCK_POWER interrupt
 ble = []
 
 [dependencies]

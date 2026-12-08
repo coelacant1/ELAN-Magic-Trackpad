@@ -1,7 +1,7 @@
 //! Touch frames in millimeters, assembled from Precision Touchpad reports.
 //!
-//! ELAN pads (as in the XPS 9520) fill the two trailing "constant" bytes of their hybrid
-//! touch report with the contact's strength and size, as in ELAN's native report 0x5C:
+//! ELAN pads (as in the XPS 9520) fill the two trailing "constant" bytes of their hybrid touch
+//! report. The bytes hold the contact's strength and size, as in ELAN's native report 0x5C:
 //!
 //! ```text
 //! 04 03 6a 07 60 08 a6 f3 01 80 2a 78
@@ -9,12 +9,13 @@
 //! ```
 //!
 //! `P` runs from about 18 (light) to 64 (firm, flat) and correlates 0.78 with area. `W` holds
-//! the width in the low nibble and the height in the high nibble, in sensor traces (3.8 mm);
-//! 15 is saturated (a palm). Only contact 0 is measured; continuation reports carry 0xFF.
+//! the width in the low nibble and the height in the high nibble, in sensor traces (3.8 mm). A
+//! value of 15 is saturated (a palm). Only contact 0 is measured, and continuation reports
+//! carry 0xFF.
 //!
 //! The pad offers nothing more. Native mode (register 0x0300 = 1, report 0x5C) has the same
-//! layout but drops the button. There is no hover signal, and palms produce no reports in
-//! either mode. The raw capacitance feature (0x0C) is empty; the only public reader gates it
+//! layout but drops the button. There's no hover signal, and palms produce no reports in
+//! either mode. The raw capacitance feature (0x0C) is empty. The only public reader gates it
 //! behind hashed commands ELAN supplies under NDA.
 
 #![no_std]

@@ -42,7 +42,7 @@ pub fn builder<D: Driver<'static>>(
     config: Config<'static>,
     state: &'static DeviceState,
 ) -> Builder<'static, D> {
-    // panic if called twice (the buffers are static)
+    // panic if called twice because the buffers are static
     static CONFIG: StaticCell<[u8; CONFIG_DESCRIPTOR_LEN]> = StaticCell::new();
     static BOS: StaticCell<[u8; BOS_DESCRIPTOR_LEN]> = StaticCell::new();
     static MSOS: StaticCell<[u8; MSOS_DESCRIPTOR_LEN]> = StaticCell::new();

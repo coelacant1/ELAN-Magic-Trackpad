@@ -85,7 +85,7 @@ impl<'a> Bridge<'a> {
         let missing = || ("console", "bridge serial port not found".to_string());
         let name = wait_port(fixed).ok_or_else(missing)?;
         send(&name, transport).map_err(|e| ("switch", format!("{name}: {e}")))?;
-        println!("switching to {transport}; waiting for the bridge and macOS");
+        println!("switching to {transport} and waiting for the bridge and macOS");
         thread::sleep(REBOOT_GRACE);
         let gone = || ("console", "bridge did not come back".to_string());
         let port = wait_port(fixed).ok_or_else(gone)?;

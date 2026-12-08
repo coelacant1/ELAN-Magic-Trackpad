@@ -1,7 +1,7 @@
 //! Picks USB or Bluetooth at boot and restarts when the cable changes.
 //!
-//! USB serves a computer. Bluetooth serves a request (pairing, or a charger with no host)
-//! and a board that nothing powers over USB (a battery).
+//! The board uses USB for a computer. It uses Bluetooth after a request (pairing, or a charger
+//! with no host). It also uses Bluetooth when nothing powers it over USB (on a battery).
 
 use embassy_executor::Spawner;
 use embassy_futures::select::select;
@@ -41,7 +41,7 @@ async fn transport_task(transport: Transport) -> ! {
 
 /// Restarts on Bluetooth once USB power goes or no computer configures USB.
 async fn leave_usb() -> ! {
-    // count from the start of USB (finding the pad can take seconds)
+    // count from when USB starts because finding the pad can take seconds
     let no_host = async {
         USB_STARTED.wait().await;
         Timer::after_millis(USB_HOST_WAIT_MS).await;

@@ -1,10 +1,11 @@
 //! Resets and the watchdog.
 //!
-//! A boot request survives a warm reset in a watchdog scratch register; power-on clears it.
+//! A boot request survives a warm reset in a scratch register of the watchdog, but
+//! power-on clears it.
 //!
-//! The ROM reboots to BOOTSEL through the watchdog. With the reset selection embassy leaves in
-//! PSM.WDSEL (everything but the oscillators) the bootloader never enumerates on USB, so the
-//! datasheet reset values are restored first.
+//! The ROM reboots to BOOTSEL through the watchdog. With the reset selection that embassy
+//! leaves in PSM.WDSEL (everything but the oscillators), the bootloader never enumerates on
+//! USB. So the reset values from the datasheet are restored first.
 
 use core::cell::{Cell, RefCell};
 
@@ -56,7 +57,7 @@ impl Boot {
         BootRequest::decode(raw)
     }
 
-    /// Starts the watchdog. [`feed_watchdog`] must then run in a task.
+    /// Starts the watchdog, after which [`feed_watchdog`] must run in a task.
     pub fn start_watchdog(&mut self, timeout: Duration) {
         WATCHDOG_TIMEOUT.lock(|t| t.set(Some(timeout)));
         with_watchdog(|w| {

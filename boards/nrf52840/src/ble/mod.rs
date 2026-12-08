@@ -1,11 +1,12 @@
 //! Bluetooth LE: the radio, the host stack and the personality served over GATT.
 //!
-//! The board serves the Precision Touchpad personality, with the gesture engine's mouse and
-//! keyboard, or a Magic Trackpad 2 (Apple's IDs) when the last USB host was a Mac.
+//! If the last USB host was a Mac, the board serves a Magic Trackpad 2 (with Apple's IDs).
+//! Otherwise it serves the Precision Touchpad personality with the gesture engine's mouse and
+//! keyboard.
 //!
-//! Pairing: with no stored bond, or after a pairing request (a finger held in each corner,
-//! or the `pair` console command), the board is discoverable and accepts one new bond, which
-//! replaces the stored one. Otherwise only the bonded host may stay connected.
+//! A pairing request is a finger held in each corner, or the `pair` console command. After a
+//! request, or if no bond is stored, the board is discoverable and accepts one new bond. That
+//! bond replaces the stored one. Otherwise only the bonded host may stay connected.
 
 mod connection;
 pub mod led;
@@ -60,7 +61,7 @@ pub struct Request {
     pub keep_usb_clock: bool,
 }
 
-/// Drops the link to test reconnecting (the host returns).
+/// Drops the link to test reconnecting, because the host then returns.
 pub fn request_disconnect() {
     DISCONNECT.signal(());
 }
@@ -70,7 +71,7 @@ pub async fn run(spawner: &Spawner, parts: Radio, request: Request) -> Outcome {
     let (controller, flash) = radio::start(spawner, parts, request.keep_usb_clock).await;
     let mut bonds = Bonds::new(flash);
     let stored = bonds.load().await;
-    // panic if called twice (these cells hold one stack and table)
+    // panic if called twice because these cells hold one stack and table
     static RESOURCES: StaticCell<Resources> = StaticCell::new();
     static STACK: StaticCell<BleStack> = StaticCell::new();
     let stack = STACK.init(
@@ -145,7 +146,7 @@ async fn run_touchpad(stack: &'static BleStack, pad: &'static PadInfo, stored: S
     let server = new_server(table);
     let sink = || GattSink::new(&INPUT, &DEVICE_STATE);
     let mouse_keyboard = sink().with_mouse_keyboard_ids(hid.mouse_keyboard_ids());
-    // detect no Mac here (the user paired this host)
+    // detect no Mac here because the user paired this host
     let options = ptp::Options {
         host: HostOs::Unknown,
         detect_mac_after_ms: None,

@@ -98,7 +98,7 @@ pub fn list() -> ExitCode {
     let bridge = serial::detect_port().unwrap_or_else(|| "none".into());
     println!("auto-detected bridge port: {bridge}");
     if macos::SUPPORTED {
-        // discard the contact frames (only the device list is printed)
+        // discard contact frames because only the device list is printed
         let (tx, _rx) = events::queue();
         let devices = macos::scan(&tx);
         println!("multitouch devices:");

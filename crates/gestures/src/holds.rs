@@ -39,7 +39,7 @@ impl EscapeHatch {
     }
 }
 
-/// One contact resting in each corner: the pairing request.
+/// One contact resting in each corner is the pairing request.
 ///
 /// Unconfident contacts count, because the pad often flags fingers at its edges as palms.
 pub struct CornerHold {

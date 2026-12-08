@@ -119,7 +119,7 @@ impl MutedStdout {
 
 impl Drop for MutedStdout {
     fn drop(&mut self) {
-        // ignore a failed restore (nothing can repair the descriptor)
+        // ignore a failed restore because nothing can repair the descriptor
         // SAFETY: the saved descriptor is open and owned by this value
         unsafe {
             fflush(std::ptr::null_mut());
@@ -177,7 +177,7 @@ extern "C" fn on_frame(
         ts,
         fingers: fingers.collect(),
     };
-    // drop the frame if the queue is full (never block the framework)
+    // drop a frame when the queue's full, so the framework never blocks
     let _ = tx.try_send(Event::MacFrame(frame));
     0
 }
@@ -223,7 +223,7 @@ fn list_and_start() -> Vec<MacDevice> {
         found.push(describe(device));
         if started.len() < MAX_STARTED_DEVICES && started.insert(device as usize) {
             keep_list = true;
-            // ignore the start status (a failed device delivers no frames)
+            // ignore the start status because a failed device delivers no frames
             // SAFETY: the kept list holds the device; the callback matches the ABI
             unsafe {
                 MTRegisterContactFrameCallback(device, on_frame);

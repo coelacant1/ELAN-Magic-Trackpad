@@ -1,13 +1,13 @@
 //! The attribute tables of the two personalities.
 //!
-//! The Precision Touchpad has two HID services, like the USB personality's two interfaces:
-//! the pad's own descriptor, so Windows and Linux load their Precision Touchpad drivers,
-//! and the gesture engine's mouse and keyboard for macOS. In one shared report map macOS
-//! ignored the mouse's motion and buttons, and the pad's global items (units) applied to
-//! the mouse collection.
+//! The Precision Touchpad has two HID services, like the two interfaces of the USB
+//! personality. One has the pad's own descriptor, so Windows and Linux load their Precision
+//! Touchpad drivers. The other has the gesture engine's mouse and keyboard for macOS. When
+//! both shared one report map, macOS ignored the mouse's motion and buttons. The pad's global
+//! items (units) also applied to the mouse collection.
 //!
 //! Report values that hosts read are stored in the table. TrouBLE 0.8 sends no data from
-//! `ReadEvent::accept_unprocessed`, so a fresh value is written to the table first and the
+//! `ReadEvent::accept_unprocessed`. So a fresh value is written to the table first, and the
 //! normal read path (with Read Blob) answers.
 
 use bridge_core::mousekb::{self, keyboard_report, mouse_report};
@@ -261,7 +261,7 @@ impl Services<'_> {
         let mut feature_stores = heapless::Vec::<_, MAX_FEATURES>::new();
         for &(id, len) in described.features {
             let store = self.take(len.min(MAX_FEATURE))?;
-            // ignore a full list (the callers pass at most its capacity)
+            // ignore a full list because callers pass at most its capacity
             let _ = feature_stores.push((id, store));
         }
 

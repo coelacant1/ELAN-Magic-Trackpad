@@ -20,9 +20,9 @@
 //! | 26-28 | Finger type: 0 undefined, 1 thumb, 2 to 5 index to little, 6 palm |
 //! | 29-31 | State: 3 start, 4 active, 7 stop |
 //!
-//! The remaining bytes are the major axis, the minor axis, the size, the pressure, and the
-//! identifier (bits 0-3) with the orientation (bits 5-7). Captures and VoodooInput send
-//! orientation 4, which is pi / 2.
+//! The remaining bytes are the major axis, the minor axis, the size and the pressure. The last
+//! byte holds the identifier (bits 0-3) and the orientation (bits 5-7). Captures and
+//! VoodooInput send orientation 4, which is pi / 2.
 
 use touch::MAX_FINGERS;
 
@@ -125,7 +125,7 @@ pub(crate) fn header(button: bool, is_touching: bool, ms: u64) -> Report {
         0,
     ];
     let mut report = Report::new();
-    // cannot fail (a report is longer than its header)
+    // cannot fail because a report is longer than its header
     let _ = report.extend_from_slice(&bytes);
     set_timestamp(&mut report, ms);
     report
@@ -156,7 +156,7 @@ pub(crate) fn push_record(report: &mut Report, record: &Record) {
         shape.pressure,
         identifier | (ORIENTATION << ORIENTATION_SHIFT),
     ];
-    // cannot fail (a frame adds at most MAX_RECORDS records)
+    // cannot fail because a frame adds at most MAX_RECORDS records
     let _ = report.extend_from_slice(&bytes);
 }
 

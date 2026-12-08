@@ -1,9 +1,10 @@
 //! The remembered host, in the flash page at 0x000F3000.
 //!
-//! The page is outside the program image (see the board's `memory.x`), in the 40 KB that the
-//! Adafruit bootloader keeps for application data below itself, so a UF2 file never
-//! overwrites it. It is rewritten only on a change: erasing a page stalls the CPU for up to
-//! 85 ms (nRF52840 Product Specification, tERASEPAGE), which USB tolerates as NAKs.
+//! The page is outside the program image (see the board's `memory.x`). It's in the 40 KB that
+//! the Adafruit bootloader keeps below itself for application data. A UF2 file never writes
+//! there. The page is rewritten only on a change because erasing is slow. An erase stalls the
+//! CPU for up to 85 ms (nRF52840 Product Specification, tERASEPAGE), which USB tolerates as
+//! NAKs.
 
 use bridge_core::HostOs;
 use bridge_core::storage::{

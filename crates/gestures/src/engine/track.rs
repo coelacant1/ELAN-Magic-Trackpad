@@ -155,7 +155,7 @@ impl Engine {
                 arrivals.new_palm = true;
             }
             track.discard_jump(max_step_mm);
-            // cannot overflow (a frame holds no more contacts than this)
+            // cannot overflow because a frame holds no more contacts than this
             let _ = next.push(track);
         }
         pair_thumbs_with_nearby_fingers(&mut next, now_us);

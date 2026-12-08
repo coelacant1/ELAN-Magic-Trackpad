@@ -3,12 +3,12 @@
 //! macOS matches on these bytes, so they reproduce the sources exactly:
 //!
 //! - The multitouch descriptor is VoodooInput's. It declares a mouse (report 0x02) and two
-//!   vendor collections (reports 0x3F and 0x44); the multitouch reports reuse ID 0x02.
+//!   vendor collections (reports 0x3F and 0x44). The multitouch reports reuse ID 0x02.
 //! - The device management descriptor declares vendor page 0xFF00, usage 0x0B, with input
-//!   report 0x90: status flags, then the charge in percent, on the Battery System page (see
-//!   Mavergreen's `battery-reporting.md`).
-//! - The actuator descriptor is VoodooInput's `VoodooInputActuatorDevice`: vendor page
-//!   0xFF00, usage 0x0D, input report 0x3F (15 bytes, never sent) and output report 0x53
+//!   report 0x90. That report holds status flags, then the charge in percent, on the Battery
+//!   System page (see Mavergreen's `battery-reporting.md`).
+//! - The actuator descriptor is VoodooInput's `VoodooInputActuatorDevice`. It declares vendor
+//!   page 0xFF00, usage 0x0D, input report 0x3F (15 bytes, never sent) and output report 0x53
 //!   (63 bytes).
 //!
 //! The battery report says "charging" (0x05) at 100 %, as a real device does on USB.

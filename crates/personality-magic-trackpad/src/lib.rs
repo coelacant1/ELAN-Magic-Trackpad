@@ -1,4 +1,4 @@
-//! The Magic Trackpad personality: presents the pad as an Apple Magic Trackpad 2.
+//! The Magic Trackpad personality, which presents the pad as an Apple Magic Trackpad 2.
 //!
 //! macOS then runs its own trackpad driver, so its gestures work unchanged. The device
 //! uses Apple's USB IDs (05AC:0265), which limits it to personal use.
@@ -14,7 +14,7 @@
 //! - Interface 2 is the Force Touch actuator. The pad has none, so haptic output is
 //!   accepted and ignored.
 //!
-//! A host that never asks for a feature report is not a Mac. The personality then asks to
+//! A host that never asks for a feature report isn't a Mac. The personality then asks to
 //! reboot as the Precision Touchpad personality, which works on every host.
 
 #![no_std]

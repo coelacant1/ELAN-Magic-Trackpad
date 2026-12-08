@@ -286,7 +286,7 @@ impl<'d, P: ReportSink, M: ReportSink> PtpPersonality<'d, P, M> {
     }
 
     async fn send_gestures(&mut self) {
-        // keep the reports queued while suspended (a blocked write stops wake requests)
+        // keep reports queued while suspended because a blocked write stops wakeups
         if self.bridge.device.is_suspended() {
             return;
         }

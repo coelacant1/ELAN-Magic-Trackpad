@@ -1,8 +1,8 @@
-//! HID over GATT (HOGP 1.0): what the Bluetooth transport serves and stores.
+//! What the Bluetooth transport serves and stores for HID over GATT (HOGP 1.0).
 //!
-//! The radio and the connection are the board's. This crate builds the attribute table for
-//! each personality, answers the host's report requests, queues input reports and encodes
-//! the bond records, so a computer can test them.
+//! The board handles the radio and the connection. This crate builds the attribute table for
+//! each personality and answers the host's report requests. It also queues input reports and
+//! encodes the bond records. It's separate from the board's code so a computer can test it.
 
 #![no_std]
 

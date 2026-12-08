@@ -10,7 +10,7 @@ pub mod storage;
 
 /// Vendor and product of the Precision Touchpad (a pid.codes test product).
 pub const PTP_USB_ID: (u16, u16) = (0x1209, 0x0001);
-/// Differs from the personalities' IDs (hosts cache the interface layout).
+/// Differs from the personalities' IDs because hosts cache the interface layout.
 pub const CONSOLE_USB_ID: (u16, u16) = (0x1209, 0x0002);
 /// Apple's vendor ID and the Magic Trackpad 2 product ID.
 pub const MAGIC_TRACKPAD_USB_ID: (u16, u16) = (0x05AC, 0x0265);
