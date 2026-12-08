@@ -46,14 +46,14 @@ Holding the click with four fingers for 3 s also reboots into BOOTSEL.
 
 ## Flash the XIAO
 
-Double-tap the XIAO's reset button, so its UF2 bootloader shows a drive. Then copy the
-firmware onto it:
+For the first flash, double-tap the XIAO's reset button, so its UF2 bootloader shows a drive.
+Later flashes ask the running firmware for the bootloader over its serial port.
 
 ```
-cargo run --release -p uf2 -- flash target/thumbv7em-none-eabihf/release/nrf52840
+scripts/uf2load.sh
 ```
 
-For the Bluetooth build, flash `target/ble/thumbv7em-none-eabihf/release/nrf52840` instead.
+For the Bluetooth build, run `scripts/uf2load.sh target/ble/thumbv7em-none-eabihf/release/nrf52840`.
 
 The firmware replaces the SoftDevice that the XIAO ships with, so Arduino or CircuitPython
 programs that need it stop working until it is installed again. Holding the click with four

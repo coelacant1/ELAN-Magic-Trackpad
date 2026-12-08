@@ -1,6 +1,7 @@
 //! ELF to UF2 converter and flasher for the Adafruit nRF52 bootloader.
 
 mod elf;
+mod reboot;
 mod uf2;
 mod volume;
 
@@ -14,6 +15,7 @@ use std::time::Duration;
 const USAGE: &str = "usage:
   uf2 convert <elf> <out.uf2>
   uf2 detect                         exit status 0 if the XIAO's UF2 drive is mounted
+  uf2 reboot                         ask a running bridge to start the UF2 bootloader
   uf2 flash <elf> [--wait <secs>]    wait for the UF2 drive, then copy the firmware onto it";
 const DEFAULT_WAIT: Duration = Duration::from_secs(20);
 const UF2_FILE_NAME: &str = "FIRMWARE.UF2";
@@ -30,6 +32,10 @@ fn main() -> ExitCode {
         ["detect"] => volume::find()
             .map(drop)
             .ok_or_else(|| "no UF2 bootloader drive mounted".into()),
+        ["reboot"] => reboot::request_bootloader().and_then(|asked| match asked {
+            0 => Err("no bridge serial port found".into()),
+            _ => Ok(()),
+        }),
         ["flash", elf] => flash(Path::new(elf), DEFAULT_WAIT),
         ["flash", elf, "--wait", secs] => {
             match Duration::try_from_secs_f64(secs.parse().unwrap_or(-1.0)) {

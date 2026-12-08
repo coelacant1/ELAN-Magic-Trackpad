@@ -4,3 +4,6 @@ description = "ELF to UF2 converter and flasher for the Adafruit nRF52 UF2 bootl
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
+
+[dependencies]
+serialport.workspace = true
